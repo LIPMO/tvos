@@ -1,0 +1,82 @@
+// Original line-art glyphs (24×24 grid, drawn with currentColor).
+// App tiles use generic symbols: GlaceOS never reproduces third-party logos.
+
+const S = (d, extra = "") =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+const F = (d) => `<svg viewBox="0 0 24 24" fill="currentColor">${d}</svg>`;
+
+export const ICONS = {
+  app: S('<rect x="4" y="4" width="16" height="16" rx="4"/>'),
+  play: F('<path d="M8.5 5.6c0-1.1 1.2-1.8 2.2-1.2l8.6 5.3c.9.6.9 1.9 0 2.5l-8.6 5.3c-1 .6-2.2-.1-2.2-1.2V5.6z" transform="translate(-1.5 1.5)"/>'),
+  film: S('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>'),
+  tv: S('<rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8 21h8M12 17v4"/>'),
+  live: S('<circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>'),
+  sparkle: S('<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'),
+  media: S('<circle cx="12" cy="12" r="8.5"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor"/>'),
+  cone: S('<path d="M9.5 4h5l4 14h-13z"/><path d="M4 20h16M8.2 10h7.6M7 14.5h10"/>'),
+  music: S('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'),
+  wave: S('<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/>'),
+  "cloud-pad": S('<path d="M7 17.5h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 10 3.8 3.8 0 0 0 7 17.5z"/><path d="M10 13.5h3M11.5 12v3"/><circle cx="15" cy="12.6" r=".4" fill="currentColor"/><circle cx="16" cy="14.2" r=".4" fill="currentColor"/>'),
+  bolt: F('<path d="M13.4 2.5 4.8 13.3c-.4.5 0 1.2.6 1.2H11l-1.3 6.8c-.1.7.8 1.1 1.3.5l8.4-10.6c.4-.5 0-1.2-.6-1.2h-5.6l1.5-6.9c.1-.7-.8-1.1-1.3-.6z"/>'),
+  rocket: S('<path d="M12 15l-3-3c1.6-4.6 4.8-7.6 10-8-.4 5.2-3.4 8.4-8 10z"/><path d="M9 12l-3.5.5L4 15l3 .6M12 15l-.5 3.5L9 20l-.6-3"/><circle cx="15.2" cy="8.8" r="1.4"/>'),
+  orbit: S('<circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-25 12 12)"/>'),
+  moon: F('<path d="M14.6 3.2a1 1 0 0 0-1.2 1.3 7 7 0 0 1-8.9 8.9 1 1 0 0 0-1.3 1.2A9.5 9.5 0 1 0 14.6 3.2z"/>'),
+  link: S('<rect x="2.5" y="8" width="8" height="8" rx="2"/><rect x="13.5" y="8" width="8" height="8" rx="2"/><path d="M10.5 12h3"/>'),
+  remote: S('<rect x="3" y="7" width="18" height="10" rx="5"/><path d="M7 12h3M8.5 10.5v3"/><circle cx="15.5" cy="11" r=".5" fill="currentColor"/><circle cx="17" cy="13" r=".5" fill="currentColor"/>'),
+  pad: S('<path d="M6.5 7h11a4 4 0 0 1 4 4.2l-.4 4.3a2.6 2.6 0 0 1-4.6 1.5L15 15H9l-1.5 2a2.6 2.6 0 0 1-4.6-1.5l-.4-4.3A4 4 0 0 1 6.5 7z"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="16" cy="11" r=".6" fill="currentColor"/><circle cx="17.8" cy="12.8" r=".6" fill="currentColor"/>'),
+  joystick: S('<circle cx="12" cy="6.5" r="3"/><path d="M12 9.5V15"/><path d="M5 15h14a1.5 1.5 0 0 1 1.5 1.5V19a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-2.5A1.5 1.5 0 0 1 5 15z"/>'),
+  shield: S('<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M9 12l2 2 4-4"/>'),
+  bag: S('<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>'),
+  gear: S('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5"/>'),
+  globe: S('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>'),
+  // interface glyphs
+  wifi: S('<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.3a9.5 9.5 0 0 1 13 0M8.6 15.5a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/>'),
+  "wifi-off": S('<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.3a9.5 9.5 0 0 1 13 0M8.6 15.5a5 5 0 0 1 6.8 0" opacity=".35"/><path d="M4 4l16 16"/>'),
+  ethernet: S('<rect x="4" y="4" width="16" height="12" rx="2"/><path d="M8 16v4h8v-4M8 8v2M11 8v2M14 8v2M16 8v2"/>'),
+  bluetooth: S('<path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/>'),
+  speaker: S('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  mute: S('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
+  display: S('<rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8 21h8"/>'),
+  brush: S('<path d="M18.5 3.5l2 2-9 9-3-.5-.5-3 9-9z"/><path d="M8 14.5c-2.5 0-3.5 1.5-3.5 3.5 0 1-.5 2-1.5 2.5 3.5 1 7.5-.5 7.5-3.5"/>'),
+  info: S('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.2"/>'),
+  update: S('<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/>'),
+  power: S('<path d="M12 3v8.5"/><path d="M7 6.2a7.5 7.5 0 1 0 10 0"/>'),
+  restart: S('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>'),
+  sleep: S('<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>'),
+  close: S('<path d="M6 6l12 12M18 6 6 18"/>'),
+  check: S('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'stroke-width="2.6"'),
+  chevron: S('<path d="M9 5l7 7-7 7"/>', 'stroke-width="2.2"'),
+  back: S('<path d="M15 5l-7 7 7 7"/>', 'stroke-width="2.2"'),
+  plus: S('<path d="M12 5v14M5 12h14"/>'),
+  trash: S('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'),
+  pin: S('<path d="M12 17v4.5M8 3.5h8l-1 6 3 3.5H6l3-3.5-1-6z"/>'),
+  unpin: S('<path d="M12 17v4.5M8 3.5h8l-1 6 3 3.5H6l3-3.5-1-6z"/><path d="M4 4l16 16"/>'),
+  open: S('<path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" stroke="none"/>'),
+  stop: S('<rect x="6" y="6" width="12" height="12" rx="2.5"/>'),
+  lock: S('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
+  battery: S('<rect x="2.5" y="7.5" width="17" height="9" rx="2.5"/><path d="M21.5 10.5v3"/>'),
+  mouse: S('<rect x="6.5" y="3.5" width="11" height="17" rx="5.5"/><path d="M12 7v3.5"/>'),
+  keyboard: S('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.1M9 10h.1M12 10h.1M15 10h.1M18 10h.1M7 14h10"/>'),
+  backspace: S('<path d="M8.5 5.5h11a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-11L3 12z"/><path d="M11 9.5l5 5M16 9.5l-5 5"/>'),
+  shift: S('<path d="M12 4l8 8h-4.5v7h-7v-7H4z"/>'),
+  "shift-on": F('<path d="M12 4l8 8h-4.5v7h-7v-7H4z"/>'),
+  space: S('<path d="M5 10v4h14v-4"/>'),
+  enter: S('<path d="M19 6v6.5a2 2 0 0 1-2 2H6"/><path d="M9.5 11 6 14.5 9.5 18"/>'),
+  eye: S('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
+  camera: S('<path d="M4 8h3.5L9 5.5h6L16.5 8H20a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13" r="3.5"/>'),
+  download: S('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
+  grid: S('<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>'),
+  headphones: S('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.5"/>'),
+  phone: S('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
+  globeplus: S('<circle cx="11" cy="12" r="8"/><path d="M3 12h16M11 4c2.3 2.3 3.4 5 3.4 8M18.5 15v6M15.5 18h6"/>'),
+  language: S('<path d="M4 5h9M8.5 3v2c0 4-2 7.5-5 9M6 9c1.5 2.5 3.5 4 6 5"/><path d="M13 21l4-9 4 9M14.5 18h5"/>'),
+  clock: S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+  sparkles: S('<path d="M9 4l1.5 4.5L15 10l-4.5 1.5L9 16l-1.5-4.5L3 10l4.5-1.5z"/><path d="M17 13l.9 2.6 2.6.9-2.6.9L17 20l-.9-2.6-2.6-.9 2.6-.9z"/>'),
+  guide: F('<path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm0 3.2a6.3 6.3 0 1 0 0 12.6 6.3 6.3 0 0 0 0-12.6zm0 2.6a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4z"/>'),
+  "screen-play": S('<rect x="3" y="4.5" width="18" height="12.5" rx="3"/><path d="M10.4 8.3v5l4.2-2.5z" fill="currentColor"/><path d="M8 20.5h8"/>'),
+};
+
+export function icon(name, cls = "") {
+  const svg = ICONS[name] || ICONS.app;
+  return cls ? svg.replace("<svg", `<svg class="${cls}"`) : svg;
+}

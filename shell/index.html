@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>GlaceOS</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/glass.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/overlays.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body class="booting">
+  <canvas id="wallpaper" aria-hidden="true"></canvas>
+  <div id="tint" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+
+  <header id="statusbar" class="glass pill" aria-label="status"></header>
+
+  <main id="views"></main>
+  <div id="layers"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <div id="boot" aria-hidden="true">
+    <div class="boot-logo"><span>Glace</span></div>
+  </div>
+</body>
+</html>

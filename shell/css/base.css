@@ -1,0 +1,222 @@
+/* GlaceOS shell — foundations.
+   Everything is sized in rem; the root font size follows the screen height so
+   the interface looks identical at 720p, 1080p and 4K (16px at 1080p). */
+
+:root {
+  --ui-scale: 1;
+  --safe: 3;
+  --font: "Inter", "Inter Variable", "SF Pro Display", "Segoe UI", "Noto Sans", system-ui, sans-serif;
+  --text: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.68);
+  --text-3: rgba(255, 255, 255, 0.42);
+  --accent: #64d2ff;
+  --accent-2: #0a84ff;
+  --danger: #ff453a;
+  --success: #30d158;
+  --warning: #ffd60a;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.5, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 180ms;
+  --t-med: 360ms;
+  --t-slow: 700ms;
+  --safe-x: calc(var(--safe) * 1vw + 2.75rem);
+  --safe-y: calc(var(--safe) * 1vh + 1.75rem);
+  --radius-s: 0.9rem;
+  --radius-m: 1.4rem;
+  --radius-l: 2.2rem;
+  --shadow-lift: 0 1.8rem 3.6rem rgba(0, 0, 0, 0.45), 0 0.6rem 1.2rem rgba(0, 0, 0, 0.25);
+}
+
+html {
+  font-size: calc(var(--ui-scale) * min(100vh / 67.5, 100vw / 120));
+  background: #03050b;
+  color: var(--text);
+  font-family: var(--font);
+  font-feature-settings: "cv11", "ss01", "ss03";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  cursor: none;
+  user-select: none;
+  letter-spacing: -0.01em;
+}
+
+button, input { font: inherit; color: inherit; }
+svg { display: block; }
+.hidden { display: none !important; }
+
+/* ------------------------------------------------------------- backdrop */
+
+#wallpaper {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  filter: saturate(1.15);
+  transition: opacity 1.2s var(--ease), filter 1.2s var(--ease);
+}
+
+#tint {
+  position: fixed;
+  inset: -10%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.9;
+  background:
+    radial-gradient(42% 55% at 76% 30%, var(--tint-a, transparent), transparent 70%),
+    radial-gradient(38% 45% at 92% 72%, var(--tint-b, transparent), transparent 70%);
+  transition: background 900ms var(--ease), opacity 900ms var(--ease);
+  mix-blend-mode: screen;
+}
+
+#grain {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* -------------------------------------------------------------- views */
+
+#views {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.04);
+  filter: blur(12px);
+  transition: opacity var(--t-med) var(--ease), transform var(--t-slow) var(--ease-out), filter var(--t-med) var(--ease);
+}
+
+.view.active {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  pointer-events: auto;
+}
+
+.view.behind {
+  transform: scale(0.94);
+  opacity: 0;
+}
+
+#layers { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+#layers > * { pointer-events: auto; }
+
+/* --------------------------------------------------------- typography */
+
+.eyebrow {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.title-xl { font-size: 4.6rem; font-weight: 750; letter-spacing: -0.035em; line-height: 1; }
+.title-l { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.title-m { font-size: 1.6rem; font-weight: 650; letter-spacing: -0.02em; }
+.muted { color: var(--text-2); }
+.faint { color: var(--text-3); }
+
+/* ----------------------------------------------------- button glyphs */
+
+.btn-glyph {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7em;
+  height: 1.7em;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  font-size: 0.8em;
+  font-weight: 750;
+  line-height: 1;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  vertical-align: middle;
+}
+.btn-glyph.g-a { background: linear-gradient(160deg, #3ddc84, #128a3e); }
+.btn-glyph.g-b { background: linear-gradient(160deg, #ff6b5e, #b3261e); }
+.btn-glyph.g-x { background: linear-gradient(160deg, #5aa9ff, #1b5fc9); }
+.btn-glyph.g-y { background: linear-gradient(160deg, #ffd34d, #c48a00); color: #3a2a00; }
+.btn-glyph.g-guide { background: radial-gradient(circle at 35% 30%, #f5f5f7, #9a9aa3); color: #111; }
+.btn-glyph.g-guide svg { width: 1.05em; height: 1.05em; }
+.btn-glyph svg { width: 0.95em; height: 0.95em; }
+
+.hints {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  font-size: 1.05rem;
+  font-weight: 550;
+  color: var(--text-2);
+}
+.hints span { display: inline-flex; align-items: center; gap: 0.55rem; }
+
+/* -------------------------------------------------------- boot screen */
+
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(60% 60% at 50% 45%, #0c1a33, #02040a 70%);
+  transition: opacity 900ms var(--ease), visibility 0s 900ms;
+}
+body:not(.booting) #boot { opacity: 0; visibility: hidden; }
+
+.boot-logo span {
+  font-size: 6rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  background: linear-gradient(110deg, #9fdcff 0%, #ffffff 30%, #7cc4ff 50%, #ffffff 70%, #9fdcff 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.4s linear infinite;
+  filter: drop-shadow(0 0 2.5rem rgba(120, 200, 255, 0.35));
+}
+
+@keyframes shimmer { to { background-position: -250% 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(1.2rem); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+
+.spinner {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  border: 0.22rem solid rgba(255, 255, 255, 0.18);
+  border-top-color: #fff;
+  animation: spin 0.9s linear infinite;
+}
+
+/* --------------------------------------------------- reduced settings */
+
+body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after {
+  transition-duration: 1ms !important;
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+}

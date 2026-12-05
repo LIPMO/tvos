@@ -1,0 +1,46 @@
+#!/usr/bin/python3
+"""Exec an application described by a JSON launch spec.
+
+Sway runs this through ``exec`` so the app's windows land on the workspace
+GlaceOS chose. We record our pid (which the app keeps after exec) and become a
+process-group leader so the whole app can be stopped with one signal.
+"""
+import json
+import os
+import sys
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print("usage: glace-run SPEC.json", file=sys.stderr)
+        return 2
+    with open(sys.argv[1], encoding="utf-8") as fh:
+        spec = json.load(fh)
+    argv = spec["argv"]
+    env = dict(os.environ)
+    env.update(spec.get("env") or {})
+    try:
+        os.setpgid(0, 0)
+    except OSError:
+        pass
+    pidfile = spec.get("pidfile")
+    if pidfile:
+        tmp = pidfile + ".tmp"
+        with open(tmp, "w") as fh:
+            fh.write(str(os.getpid()))
+        os.replace(tmp, pidfile)
+    cwd = spec.get("cwd")
+    if cwd:
+        try:
+            os.chdir(cwd)
+        except OSError:
+            pass
+    try:
+        os.execvpe(argv[0], argv, env)
+    except OSError as exc:
+        print(f"glace-run: cannot start {argv[0]}: {exc}", file=sys.stderr)
+        return 127
+
+
+if __name__ == "__main__":
+    sys.exit(main())

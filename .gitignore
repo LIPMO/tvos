@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+/build/
+/out/
+*.iso
+live/.build/
+live/cache/
+live/chroot/
+live/binary/
+live/config/includes.chroot/usr/share/glace/

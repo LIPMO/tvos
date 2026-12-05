@@ -1,0 +1,726 @@
+{
+ "version": 1,
+ "apps": [
+  {
+   "id": "xcloud",
+   "name": "Xbox Cloud Gaming",
+   "category": "cloud",
+   "type": "web",
+   "url": "https://www.xbox.com/play",
+   "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0",
+   "input": "gamepad",
+   "icon": "cloud-pad",
+   "colors": [
+    "#16a34a",
+    "#064e1d"
+   ],
+   "description": {
+    "fr": "Des centaines de jeux Game Pass en streaming, directement à la manette. Aucune console nécessaire.",
+    "en": "Hundreds of Game Pass games streamed straight to your controller. No console required."
+   }
+  },
+  {
+   "id": "geforcenow",
+   "name": "GeForce NOW",
+   "category": "cloud",
+   "type": "web",
+   "url": "https://play.geforcenow.com",
+   "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+   "input": "gamepad",
+   "icon": "bolt",
+   "colors": [
+    "#7ac70c",
+    "#2b4f00"
+   ],
+   "description": {
+    "fr": "Vos jeux Steam, Epic et Ubisoft sur des PC RTX dans le cloud.",
+    "en": "Your Steam, Epic and Ubisoft games on cloud RTX PCs."
+   }
+  },
+  {
+   "id": "boosteroid",
+   "name": "Boosteroid",
+   "category": "cloud",
+   "type": "web",
+   "url": "https://cloud.boosteroid.com",
+   "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+   "input": "gamepad",
+   "icon": "rocket",
+   "colors": [
+    "#ff6a3d",
+    "#8f1f08"
+   ],
+   "description": {
+    "fr": "Cloud gaming européen : jouez à vos jeux PC sur la télé.",
+    "en": "European cloud gaming: play your PC games on the TV."
+   }
+  },
+  {
+   "id": "luna",
+   "name": "Amazon Luna",
+   "category": "cloud",
+   "type": "web",
+   "url": "https://luna.amazon.com",
+   "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+   "input": "gamepad",
+   "icon": "orbit",
+   "colors": [
+    "#8b5cf6",
+    "#2e1065"
+   ],
+   "description": {
+    "fr": "Le cloud gaming d'Amazon, inclus avec Prime dans certains pays.",
+    "en": "Amazon's cloud gaming, included with Prime in some countries."
+   }
+  },
+  {
+   "id": "moonlight",
+   "name": "Moonlight",
+   "category": "cloud",
+   "type": "flatpak",
+   "flatpak": "com.moonlight_stream.Moonlight",
+   "input": "native",
+   "icon": "moon",
+   "colors": [
+    "#4f5bd5",
+    "#111640"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Streamez les jeux de votre PC (Sunshine ou GeForce Experience) en 4K HDR à faible latence.",
+    "en": "Stream games from your PC (Sunshine or GeForce Experience) in low-latency 4K HDR."
+   }
+  },
+  {
+   "id": "greenlight",
+   "name": "Greenlight",
+   "category": "cloud",
+   "type": "flatpak",
+   "flatpak": "io.github.unknownskl.greenlight",
+   "input": "native",
+   "icon": "cloud-pad",
+   "colors": [
+    "#10b981",
+    "#064e3b"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Client libre pour Xbox Cloud Gaming et le streaming depuis votre console Xbox.",
+    "en": "Open-source client for Xbox Cloud Gaming and remote play from your Xbox console."
+   }
+  },
+  {
+   "id": "steamlink",
+   "name": "Steam Link",
+   "category": "cloud",
+   "type": "flatpak",
+   "flatpak": "com.valvesoftware.SteamLink",
+   "input": "native",
+   "icon": "link",
+   "colors": [
+    "#2a475e",
+    "#0b141d"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Jouez aux jeux Steam de votre PC sur la télé.",
+    "en": "Play the Steam games from your PC on the TV."
+   }
+  },
+  {
+   "id": "chiaki",
+   "name": "chiaki-ng",
+   "category": "cloud",
+   "type": "flatpak",
+   "flatpak": "io.github.streetpea.Chiaki4deck",
+   "input": "native",
+   "icon": "remote",
+   "colors": [
+    "#2f6fe4",
+    "#0b1e52"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Remote Play PlayStation 4 et 5 avec votre manette.",
+    "en": "PlayStation 4 and 5 Remote Play with your controller."
+   }
+  },
+  {
+   "id": "parsec",
+   "name": "Parsec",
+   "category": "cloud",
+   "type": "flatpak",
+   "flatpak": "com.parsecgaming.parsec",
+   "input": "native",
+   "icon": "link",
+   "colors": [
+    "#5b5bff",
+    "#16164a"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Bureau à distance à très faible latence pour jouer entre amis.",
+    "en": "Ultra low-latency remote desktop to play with friends."
+   }
+  },
+  {
+   "id": "youtube",
+   "name": "YouTube",
+   "category": "video",
+   "type": "web",
+   "url": "https://www.youtube.com/tv",
+   "user_agent": "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 85.0.4183.93/6.0 TV Safari/537.36",
+   "input": "keyboard",
+   "icon": "screen-play",
+   "colors": [
+    "#ff3b30",
+    "#8a0b0b"
+   ],
+   "keymap": {
+    "X": "KEY_SPACE",
+    "Y": "KEY_S",
+    "LB": "KEY_J",
+    "RB": "KEY_L",
+    "VIEW": "KEY_ESC"
+   },
+   "description": {
+    "fr": "L'interface YouTube pour télé, pensée pour la manette. Connectez-vous avec yt.be/activate.",
+    "en": "YouTube's TV interface, made for the controller. Sign in at yt.be/activate."
+   }
+  },
+  {
+   "id": "netflix",
+   "name": "Netflix",
+   "category": "video",
+   "type": "web",
+   "url": "https://www.netflix.com/browse",
+   "drm": true,
+   "input": "gamepad",
+   "needs_mouse": true,
+   "icon": "film",
+   "colors": [
+    "#e50914",
+    "#3d0205"
+   ],
+   "description": {
+    "fr": "Séries, films et documentaires. Le mode souris (Xbox + Y) aide à se connecter.",
+    "en": "Series, films and documentaries. Mouse mode (Xbox + Y) helps you sign in."
+   }
+  },
+  {
+   "id": "primevideo",
+   "name": "Prime Video",
+   "category": "video",
+   "type": "web",
+   "url": "https://www.primevideo.com",
+   "drm": true,
+   "input": "gamepad",
+   "needs_mouse": true,
+   "icon": "film",
+   "colors": [
+    "#1aa3e8",
+    "#0a2a5c"
+   ],
+   "description": {
+    "fr": "Films, séries et sport inclus avec Amazon Prime.",
+    "en": "Films, series and sport included with Amazon Prime."
+   }
+  },
+  {
+   "id": "disneyplus",
+   "name": "Disney+",
+   "category": "video",
+   "type": "web",
+   "url": "https://www.disneyplus.com",
+   "drm": true,
+   "input": "gamepad",
+   "needs_mouse": true,
+   "icon": "sparkle",
+   "colors": [
+    "#1f6fd1",
+    "#08154a"
+   ],
+   "description": {
+    "fr": "Disney, Pixar, Marvel, Star Wars et National Geographic.",
+    "en": "Disney, Pixar, Marvel, Star Wars and National Geographic."
+   }
+  },
+  {
+   "id": "twitch",
+   "name": "Twitch",
+   "category": "video",
+   "type": "web",
+   "url": "https://www.twitch.tv",
+   "input": "gamepad",
+   "needs_mouse": true,
+   "icon": "live",
+   "colors": [
+    "#9146ff",
+    "#2d0f6b"
+   ],
+   "description": {
+    "fr": "Le direct des jeux vidéo, de l'e-sport et des créateurs.",
+    "en": "Live gaming, esports and creators."
+   }
+  },
+  {
+   "id": "francetv",
+   "name": "france.tv",
+   "category": "video",
+   "type": "web",
+   "url": "https://www.france.tv",
+   "input": "gamepad",
+   "needs_mouse": true,
+   "icon": "tv",
+   "colors": [
+    "#3b4fe0",
+    "#11173f"
+   ],
+   "description": {
+    "fr": "Les chaînes de France Télévisions en direct et en replay.",
+    "en": "France Télévisions channels, live and on demand."
+   }
+  },
+  {
+   "id": "arte",
+   "name": "ARTE",
+   "category": "video",
+   "type": "web",
+   "url": "https://www.arte.tv",
+   "input": "gamepad",
+   "needs_mouse": true,
+   "icon": "tv",
+   "colors": [
+    "#ff5a1f",
+    "#7a2100"
+   ],
+   "description": {
+    "fr": "Documentaires, cinéma et séries européennes, gratuitement.",
+    "en": "European documentaries, cinema and series, for free."
+   }
+  },
+  {
+   "id": "crunchyroll",
+   "name": "Crunchyroll",
+   "category": "video",
+   "type": "web",
+   "url": "https://www.crunchyroll.com",
+   "drm": true,
+   "input": "gamepad",
+   "needs_mouse": true,
+   "icon": "sparkle",
+   "colors": [
+    "#ff8a1f",
+    "#8a3a00"
+   ],
+   "description": {
+    "fr": "Le plus grand catalogue d'anime en simulcast.",
+    "en": "The largest simulcast anime catalog."
+   }
+  },
+  {
+   "id": "kodi",
+   "name": "Kodi",
+   "category": "video",
+   "type": "native",
+   "command": [
+    "kodi"
+   ],
+   "input": "native",
+   "icon": "media",
+   "colors": [
+    "#1fb6ea",
+    "#0a3e5c"
+   ],
+   "description": {
+    "fr": "Le centre multimédia ultime pour vos films, séries et musiques locales.",
+    "en": "The ultimate media center for your local films, shows and music."
+   }
+  },
+  {
+   "id": "plex",
+   "name": "Plex HTPC",
+   "category": "video",
+   "type": "flatpak",
+   "flatpak": "tv.plex.PlexHTPC",
+   "input": "native",
+   "icon": "media",
+   "colors": [
+    "#e5a00d",
+    "#5c3c00"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Votre médiathèque Plex en plein écran, pilotable à la manette.",
+    "en": "Your Plex library full-screen, controller-friendly."
+   }
+  },
+  {
+   "id": "jellyfin",
+   "name": "Jellyfin",
+   "category": "video",
+   "type": "flatpak",
+   "flatpak": "com.github.iwalton3.jellyfin-media-player",
+   "args": [
+    "--tv",
+    "--fullscreen"
+   ],
+   "input": "native",
+   "icon": "media",
+   "colors": [
+    "#aa5cc3",
+    "#0a5f8c"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Le serveur multimédia libre, en mode télé.",
+    "en": "The free media server, in TV mode."
+   }
+  },
+  {
+   "id": "stremio",
+   "name": "Stremio",
+   "category": "video",
+   "type": "flatpak",
+   "flatpak": "com.stremio.Stremio",
+   "input": "native",
+   "needs_mouse": true,
+   "icon": "film",
+   "colors": [
+    "#7b5bf5",
+    "#1f1450"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Un centre de streaming extensible par modules.",
+    "en": "An add-on based streaming hub."
+   }
+  },
+  {
+   "id": "vlc",
+   "name": "VLC",
+   "category": "video",
+   "type": "flatpak",
+   "flatpak": "org.videolan.VLC",
+   "input": "native",
+   "needs_mouse": true,
+   "icon": "cone",
+   "colors": [
+    "#ff8a00",
+    "#7a3500"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Lit tous les formats vidéo et audio.",
+    "en": "Plays every video and audio format."
+   }
+  },
+  {
+   "id": "spotify",
+   "name": "Spotify",
+   "category": "music",
+   "type": "flatpak",
+   "flatpak": "com.spotify.Client",
+   "input": "native",
+   "needs_mouse": true,
+   "icon": "music",
+   "colors": [
+    "#1ed760",
+    "#0a4a22"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Musique et podcasts. Pilotez aussi la lecture depuis votre téléphone avec Spotify Connect.",
+    "en": "Music and podcasts. Control playback from your phone with Spotify Connect."
+   }
+  },
+  {
+   "id": "deezer",
+   "name": "Deezer",
+   "category": "music",
+   "type": "web",
+   "url": "https://www.deezer.com",
+   "drm": true,
+   "input": "gamepad",
+   "needs_mouse": true,
+   "icon": "wave",
+   "colors": [
+    "#a238ff",
+    "#e5446d"
+   ],
+   "description": {
+    "fr": "Plus de 120 millions de titres et Flow, votre bande-son personnelle.",
+    "en": "Over 120 million tracks and Flow, your personal soundtrack."
+   }
+  },
+  {
+   "id": "youtubemusic",
+   "name": "YouTube Music",
+   "category": "music",
+   "type": "web",
+   "url": "https://music.youtube.com",
+   "input": "gamepad",
+   "needs_mouse": true,
+   "icon": "music",
+   "colors": [
+    "#ff2d55",
+    "#5c0018"
+   ],
+   "description": {
+    "fr": "Albums, clips et remixes à perte de vue.",
+    "en": "Albums, videos and remixes galore."
+   }
+  },
+  {
+   "id": "steam",
+   "name": "Steam",
+   "category": "games",
+   "type": "flatpak",
+   "flatpak": "com.valvesoftware.Steam",
+   "args": [
+    "-gamepadui"
+   ],
+   "input": "native",
+   "icon": "pad",
+   "colors": [
+    "#2a5a85",
+    "#0b1622"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Le mode Big Picture de Steam : votre bibliothèque PC avec Proton, entièrement à la manette.",
+    "en": "Steam Big Picture: your PC library with Proton, fully controller-driven."
+   }
+  },
+  {
+   "id": "retroarch",
+   "name": "RetroArch",
+   "category": "games",
+   "type": "flatpak",
+   "flatpak": "org.libretro.RetroArch",
+   "input": "native",
+   "icon": "joystick",
+   "colors": [
+    "#f472b6",
+    "#5b21b6"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Tous les émulateurs rétro réunis dans une interface pensée pour la télé.",
+    "en": "Every retro emulator in one TV-first interface."
+   }
+  },
+  {
+   "id": "heroic",
+   "name": "Heroic",
+   "category": "games",
+   "type": "flatpak",
+   "flatpak": "com.heroicgameslauncher.hgl",
+   "input": "native",
+   "needs_mouse": true,
+   "icon": "shield",
+   "colors": [
+    "#3b82f6",
+    "#111a3a"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Vos jeux Epic, GOG et Amazon sous Linux.",
+    "en": "Your Epic, GOG and Amazon games on Linux."
+   }
+  },
+  {
+   "id": "lutris",
+   "name": "Lutris",
+   "category": "games",
+   "type": "flatpak",
+   "flatpak": "net.lutris.Lutris",
+   "input": "native",
+   "needs_mouse": true,
+   "icon": "shield",
+   "colors": [
+    "#ff9a1f",
+    "#5c2a00"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Installe et lance des jeux de toutes provenances.",
+    "en": "Installs and runs games from anywhere."
+   }
+  },
+  {
+   "id": "retrodeck",
+   "name": "RetroDECK",
+   "category": "games",
+   "type": "flatpak",
+   "flatpak": "net.retrodeck.retrodeck",
+   "input": "native",
+   "icon": "joystick",
+   "colors": [
+    "#e11d48",
+    "#3f0a1a"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Une console rétro tout-en-un avec ES-DE.",
+    "en": "An all-in-one retro console with ES-DE."
+   }
+  },
+  {
+   "id": "dolphin",
+   "name": "Dolphin",
+   "category": "games",
+   "type": "flatpak",
+   "flatpak": "org.DolphinEmu.dolphin-emu",
+   "input": "native",
+   "icon": "joystick",
+   "colors": [
+    "#38bdf8",
+    "#0c4a6e"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Émulateur GameCube et Wii en haute définition.",
+    "en": "GameCube and Wii emulator in high definition."
+   }
+  },
+  {
+   "id": "pcsx2",
+   "name": "PCSX2",
+   "category": "games",
+   "type": "flatpak",
+   "flatpak": "net.pcsx2.PCSX2",
+   "input": "native",
+   "icon": "joystick",
+   "colors": [
+    "#2563eb",
+    "#0b1a4a"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Émulateur PlayStation 2 avec mode Big Picture.",
+    "en": "PlayStation 2 emulator with Big Picture mode."
+   }
+  },
+  {
+   "id": "duckstation",
+   "name": "DuckStation",
+   "category": "games",
+   "type": "flatpak",
+   "flatpak": "org.duckstation.DuckStation",
+   "input": "native",
+   "icon": "joystick",
+   "colors": [
+    "#9ca3af",
+    "#1f2937"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Émulateur PlayStation rapide et précis.",
+    "en": "Fast and accurate PlayStation emulator."
+   }
+  },
+  {
+   "id": "ppsspp",
+   "name": "PPSSPP",
+   "category": "games",
+   "type": "flatpak",
+   "flatpak": "org.ppsspp.PPSSPP",
+   "input": "native",
+   "icon": "joystick",
+   "colors": [
+    "#f59e0b",
+    "#78350f"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Émulateur PSP en HD.",
+    "en": "PSP emulator in HD."
+   }
+  },
+  {
+   "id": "cemu",
+   "name": "Cemu",
+   "category": "games",
+   "type": "flatpak",
+   "flatpak": "info.cemu.Cemu",
+   "input": "native",
+   "icon": "joystick",
+   "colors": [
+    "#0ea5e9",
+    "#082f49"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Émulateur Wii U.",
+    "en": "Wii U emulator."
+   }
+  },
+  {
+   "id": "azahar",
+   "name": "Azahar",
+   "category": "games",
+   "type": "flatpak",
+   "flatpak": "org.azahar_emu.Azahar",
+   "input": "native",
+   "icon": "joystick",
+   "colors": [
+    "#f97316",
+    "#431407"
+   ],
+   "store": true,
+   "description": {
+    "fr": "Émulateur Nintendo 3DS.",
+    "en": "Nintendo 3DS emulator."
+   }
+  },
+  {
+   "id": "store",
+   "name": "Boutique",
+   "category": "system",
+   "type": "builtin",
+   "icon": "bag",
+   "colors": [
+    "#0a84ff",
+    "#3a2fb8"
+   ],
+   "description": {
+    "fr": "Installez Steam, Moonlight, Spotify, des émulateurs et bien plus.",
+    "en": "Install Steam, Moonlight, Spotify, emulators and more."
+   }
+  },
+  {
+   "id": "settings",
+   "name": "Réglages",
+   "category": "system",
+   "type": "builtin",
+   "icon": "gear",
+   "colors": [
+    "#8e8e93",
+    "#2c2c2e"
+   ],
+   "description": {
+    "fr": "Réseau, Bluetooth, manettes, affichage, son et mises à jour.",
+    "en": "Network, Bluetooth, controllers, display, sound and updates."
+   }
+  },
+  {
+   "id": "browser",
+   "name": "Internet",
+   "category": "system",
+   "type": "web",
+   "url": "https://duckduckgo.com",
+   "input": "gamepad",
+   "needs_mouse": true,
+   "icon": "globe",
+   "colors": [
+    "#5ac8fa",
+    "#0a4fa8"
+   ],
+   "description": {
+    "fr": "Naviguez sur le web avec le mode souris (Xbox + Y) et le clavier virtuel (Xbox + X).",
+    "en": "Browse the web with mouse mode (Xbox + Y) and the virtual keyboard (Xbox + X)."
+   }
+  }
+ ]
+}
