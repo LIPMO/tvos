@@ -242,3 +242,44 @@ async def mock_system_info() -> dict:
 def mock_batteries() -> list[dict]:
     return [{"id": "xbox-controller-battery", "name": "Xbox Wireless Controller", "capacity": 78,
              "level": None, "status": "Discharging"}]
+
+
+class MockInstaller:
+    """Pretends to run from the USB stick, with two internal disks."""
+
+    def __init__(self, bus: EventBus) -> None:
+        self.bus = bus
+        self.state: dict = {"running": False, "progress": 0, "step": None, "error": None, "done": False, "log": []}
+
+    async def disks(self) -> list[dict]:
+        return [
+            {"path": "/dev/nvme0n1", "name": "nvme0n1", "model": "Samsung SSD 980 500GB", "size": 500_107_862_016,
+             "transport": "nvme", "removable": False},
+            {"path": "/dev/sda", "name": "sda", "model": "Seagate BarraCuda 2TB", "size": 2_000_398_934_016,
+             "transport": "sata", "removable": False},
+        ]
+
+    async def status(self) -> dict:
+        return {"live": True, "disks": await self.disks(), **self.public()}
+
+    def public(self) -> dict:
+        return dict(self.state)
+
+    async def start(self, disk: str) -> dict:
+        if disk not in {d["path"] for d in await self.disks()}:
+            raise ValueError("unknown disk")
+        self.state.update(running=True, progress=0, step="prepare", error=None, done=False, disk=disk)
+        self.bus.publish("installer", self.public())
+        asyncio.create_task(self._run())
+        return self.public()
+
+    async def _run(self) -> None:
+        plan = [(4, "prepare"), (9, "prepare")] + [(p, "copy") for p in range(12, 81, 4)] + \
+               [(84, "boot"), (90, "boot"), (95, "finish")]
+        for pct, step in plan:
+            await asyncio.sleep(0.35)
+            self.state.update(progress=pct, step=step)
+            self.bus.publish("installer", self.public())
+        await asyncio.sleep(0.6)
+        self.state.update(running=False, progress=100, done=True)
+        self.bus.publish("installer", self.public())

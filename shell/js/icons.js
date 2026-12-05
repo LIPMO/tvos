@@ -64,6 +64,7 @@ export const ICONS = {
   enter: S('<path d="M19 6v6.5a2 2 0 0 1-2 2H6"/><path d="M9.5 11 6 14.5 9.5 18"/>'),
   eye: S('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
   camera: S('<path d="M4 8h3.5L9 5.5h6L16.5 8H20a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13" r="3.5"/>'),
+  disk: S('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 14h18"/><circle cx="16.5" cy="16.5" r=".6" fill="currentColor"/><path d="M7 16.5h4"/>'),
   download: S('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
   grid: S('<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>'),
   headphones: S('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.5"/>'),

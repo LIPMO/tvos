@@ -73,10 +73,12 @@ class Glace:
             self.updates = mock.MockUpdates(self.bus)
             self.system_info = mock.mock_system_info
             self.batteries = mock.mock_batteries
+            self.installer = mock.MockInstaller(self.bus)
         else:
             from .system.audio import Audio
             from .system.bluetooth import Bluetooth
             from .system.info import system_info
+            from .system.installer import Installer
             from .system.network import Network
             from .system.power import Power
             from .system.store import Store
@@ -89,6 +91,7 @@ class Glace:
             self.updates = Updates(self.paths.glace_admin, self.bus)
             self.system_info = system_info
             self.batteries = batteries
+            self.installer = Installer(self.paths.glace_admin, self.bus)
 
         self.apps = AppManager(self.paths, self.settings, self.catalog, self.compositor, self.bus,
                                self.store.installed, dev=dev)
@@ -98,6 +101,8 @@ class Glace:
         self.display = Display(self.compositor, self.paths.sway_dir, self.bus)
         self.shell = ShellManager(self.apps, self.compositor, self.paths, f"http://127.0.0.1:{port}/")
         self.remote = RemoteService(self, host=remote_host, port=remote_port)
+        from .system.installer import is_live
+        self.live = dev or is_live()
         self._background: list[asyncio.Task] = []
         self._last: dict[str, Any] = {}
 
@@ -197,6 +202,7 @@ class Glace:
             "mouse_mode": self.input.mouse_mode,
             "store_available": self.store.available,
             "input_available": self.input.available,
+            "live": self.live,
         }
 
     def routes(self) -> list[web.RouteDef]:
@@ -244,6 +250,8 @@ class Glace:
             r.get("/api/updates", self.h_updates),
             r.post("/api/updates/check", self.h_updates_check),
             r.post("/api/updates/install", self.h_updates_install),
+            r.get("/api/installer", self.h_installer),
+            r.post("/api/installer/start", self.h_installer_start),
             r.get("/api/system/info", self.h_info),
             r.get("/api/system/timezones", self.h_timezones),
             r.post("/api/system/timezone", self.h_timezone),
@@ -450,6 +458,13 @@ class Glace:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,62}", name):
             raise ValueError("invalid hostname")
         return ok({"ok": await self.updates.set_hostname(name)})
+
+    async def h_installer(self, request):
+        return ok(await self.installer.status())
+
+    async def h_installer_start(self, request):
+        data = await body(request)
+        return ok(await self.installer.start(str(data.get("disk", ""))))
 
     async def h_osk(self, request):
         self.bus.publish("osk", {"action": "toggle", "app": self.apps.current})

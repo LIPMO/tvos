@@ -1,0 +1,76 @@
+#!/bin/bash
+# glace-admin: the only commands the TV user may run as root (see
+# /etc/sudoers.d/glace). Every argument is validated here, because sudo
+# passes them through untouched.
+#
+#   glace-admin apt-check            one upgradable package per line
+#   glace-admin apt-upgrade          install system updates
+#   glace-admin hostname NAME
+#   glace-admin timezone Area/City
+#   glace-admin install /dev/DISK    install GlaceOS from the live USB stick
+
+set -euo pipefail
+export LC_ALL=C PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export DEBIAN_FRONTEND=noninteractive
+
+die() { echo "ERROR $*"; exit 1; }
+
+[ "$(id -u)" -eq 0 ] || die "glace-admin must run as root"
+
+verb="${1:-}"
+shift || true
+
+case "$verb" in
+apt-check)
+    apt-get update -qq >/dev/null 2>&1 || true
+    apt-get -s -o Debug::NoLocking=1 full-upgrade 2>/dev/null | awk '/^Inst /{print $2}'
+    ;;
+
+apt-upgrade)
+    apt-get update
+    apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold full-upgrade
+    apt-get -y autoremove --purge
+    apt-get clean
+    ;;
+
+hostname)
+    name="${1:-}"
+    [[ "$name" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$ ]] || die "invalid hostname"
+    hostnamectl set-hostname "$name"
+    if grep -q '^127\.0\.1\.1' /etc/hosts; then
+        sed -i "s/^127\.0\.1\.1.*/127.0.1.1\t$name/" /etc/hosts
+    else
+        printf '127.0.1.1\t%s\n' "$name" >>/etc/hosts
+    fi
+    systemctl try-reload-or-restart avahi-daemon.service 2>/dev/null || true
+    ;;
+
+timezone)
+    zone="${1:-}"
+    [[ "$zone" =~ ^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$ ]] || die "invalid timezone"
+    [ -f "/usr/share/zoneinfo/$zone" ] || die "unknown timezone"
+    timedatectl set-timezone "$zone"
+    ;;
+
+install)
+    disk="${1:-}"
+    [[ "$disk" =~ ^/dev/(sd[a-z]{1,2}|vd[a-z]{1,2}|hd[a-z]|nvme[0-9]{1,2}n[0-9]{1,2}|mmcblk[0-9]{1,2})$ ]] \
+        || die "invalid disk name"
+    [ -b "$disk" ] || die "no such disk"
+    [ "$(lsblk -dn -o TYPE "$disk")" = "disk" ] || die "not a whole disk"
+    [ -d /run/live/medium ] || die "not running from the live system"
+    live_src="$(findmnt -n -o SOURCE /run/live/medium || true)"
+    if [ -n "$live_src" ]; then
+        live_disk="/dev/$(lsblk -n -o PKNAME "$live_src" 2>/dev/null | head -n1)"
+        [ "$live_disk" != "$disk" ] && [ "$live_src" != "$disk" ] || die "cannot install on the USB stick itself"
+    fi
+    user="${SUDO_USER:-tv}"
+    [[ "$user" =~ ^[a-z_][a-z0-9_-]*$ ]] || user=tv
+    exec /usr/lib/glace/glace-install "$disk" "$user"
+    ;;
+
+*)
+    echo "usage: glace-admin apt-check|apt-upgrade|hostname NAME|timezone ZONE|install DISK" >&2
+    exit 2
+    ;;
+esac

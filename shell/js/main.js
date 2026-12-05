@@ -16,6 +16,7 @@ import {
   closeAllLayers, confirm, hasLayers, registerView, showVolume, showView, toast, topLayer, view,
 } from "./ui.js";
 import { home } from "./views/home.js";
+import { installerView } from "./views/installer.js";
 import { onboardingView } from "./views/onboarding.js";
 import { settingsView } from "./views/settings.js";
 import { storeView } from "./views/store.js";
@@ -246,7 +247,7 @@ async function waitForServer() {
 
 async function boot() {
   wallpaper = new Wallpaper(document.getElementById("wallpaper"));
-  for (const v of [home, settingsView, storeView, onboardingView]) registerView(v);
+  for (const v of [home, settingsView, storeView, onboardingView, installerView]) registerView(v);
   input.start();
   await waitForServer();
   input.setHandleGuide(!!state.dev || !state.inputAvailable);

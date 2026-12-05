@@ -123,16 +123,23 @@ const RENDER = {
       h("div.ob-actions", h("button.button.focusable.primary", { activate: next }, t("common.continue"))));
   },
   ready() {
+    if (state.live) {
+      return h("div.welcome", h("div.orb"), h("h1", t("ob.installTitle")), h("div.hello.long", t("ob.installText")),
+        h("div.ob-actions.center",
+          h("button.button.focusable.primary", { activate: () => finish("installer") }, svg("disk"), t("ob.install")),
+          h("button.button.focusable", { activate: () => finish() }, t("ob.tryLive"))));
+    }
     return h("div.welcome", h("div.orb"), h("h1", t("ob.ready")), h("div.hello", t("ob.readyLead")),
-      h("button.button.focusable.primary", { activate: finish, style: { marginTop: "1.6rem" } }, t("ob.start")));
+      h("button.button.focusable.primary", { activate: () => finish(), style: { marginTop: "1.6rem" } }, t("ob.start")));
   },
 };
 
-async function finish() {
+async function finish(then) {
   play("launch");
   await saveSettings({ first_run: false });
   resetHistory();
   showView("home", {}, { push: false });
+  if (then) showView(then);
 }
 
 export const onboardingView = {

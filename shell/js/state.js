@@ -34,6 +34,7 @@ export function apply(data) {
   state.mouseMode = data.mouse_mode;
   state.storeAvailable = data.store_available;
   state.inputAvailable = data.input_available;
+  state.live = !!data.live;
   emit("state", state);
 }
 

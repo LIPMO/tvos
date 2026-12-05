@@ -472,6 +472,12 @@ const PAGES = {
 
   system(el) {
     header(el, sectionMeta("system"), t("system.desc"));
+    if (state.live) {
+      el.append(h("div.list.install-row",
+        rows.nav(t("installer.row"), null, () => showView("installer"), {
+          icon: "disk", colors: ["#0a84ff", "#5e5ce6"], sub: t("installer.rowSub"), key: "install",
+        })));
+    }
     const updates = h("div.list");
     const about = h("div.list", h("div.empty", h("div.spinner")));
     el.append(rows.section(t("system.updates")), updates, rows.section(t("system.about")), about,

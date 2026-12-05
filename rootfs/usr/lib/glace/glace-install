@@ -1,0 +1,190 @@
+#!/bin/bash
+# glace-install DISK USER: install GlaceOS from the live USB stick to DISK.
+#
+# Called as root by "glace-admin install", which has already validated DISK.
+# The whole disk is erased:
+#
+#   1  1 MiB    BIOS boot  (GRUB for legacy BIOS)
+#   2  512 MiB  EFI system (GRUB + shim for UEFI, Secure Boot friendly)
+#   3  rest     ext4 "GlaceOS"
+#
+# The result boots in both UEFI and legacy BIOS mode. Wi-Fi networks,
+# Bluetooth pairings (controllers!), the time zone and the TV user's settings
+# are carried over from the live session.
+#
+# Output, read by glace/system/installer.py:
+#   PROGRESS <percent> <prepare|copy|boot|finish>
+#   ERROR <message>
+#   DONE
+
+set -Eeuo pipefail
+export LC_ALL=C PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export DEBIAN_FRONTEND=noninteractive
+
+DISK="${1:?disk}"
+TV_USER="${2:-tv}"
+SQUASHFS=/run/live/medium/live/filesystem.squashfs
+TARGET=/mnt/glace-target
+MIN_SIZE=$((16 * 1000 * 1000 * 1000))
+
+progress() { echo "PROGRESS $1 $2"; }
+log() { echo "$*"; }
+
+cleanup() {
+    set +e
+    rm -f "$TARGET/usr/sbin/policy-rc.d"
+    for m in boot/efi sys/firmware/efi/efivars sys proc dev/pts dev run; do
+        mountpoint -q "$TARGET/$m" && umount -l "$TARGET/$m"
+    done
+    mountpoint -q "$TARGET" && umount -l "$TARGET"
+}
+
+fail() {
+    trap - ERR
+    echo "ERROR $*"
+    cleanup
+    exit 1
+}
+trap 'fail "step failed (line $LINENO: $BASH_COMMAND)"' ERR
+
+part() {
+    case "$DISK" in
+    *[0-9]) echo "${DISK}p$1" ;;
+    *) echo "${DISK}$1" ;;
+    esac
+}
+
+in_target() { chroot "$TARGET" "$@"; }
+
+# ------------------------------------------------------------------ prepare
+progress 1 prepare
+[ -f "$SQUASHFS" ] || fail "system image not found ($SQUASHFS)"
+size=$(blockdev --getsize64 "$DISK")
+[ "$size" -ge "$MIN_SIZE" ] || fail "disk too small (16 GB minimum)"
+
+log "unmounting $DISK"
+swapoff -a 2>/dev/null || true
+for p in $(lsblk -ln -o PATH "$DISK" | tail -n +2); do
+    umount -f "$p" 2>/dev/null || true
+done
+
+log "partitioning $DISK"
+for p in $(lsblk -ln -o PATH "$DISK" | tail -n +2); do wipefs -a -f "$p" >/dev/null 2>&1 || true; done
+wipefs -a -f "$DISK" >/dev/null
+sfdisk --quiet --wipe always --wipe-partitions always "$DISK" <<'EOF'
+label: gpt
+size=1MiB, type=21686148-6449-6E6F-744E-656564454649, name="bios"
+size=512MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="EFI"
+type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, name="GlaceOS"
+EOF
+partx -u "$DISK" 2>/dev/null || true
+udevadm settle 2>/dev/null || true
+for _ in $(seq 1 50); do
+    [ -b "$(part 3)" ] && break
+    sleep 0.2
+done
+[ -b "$(part 3)" ] || fail "new partitions did not appear"
+progress 6 prepare
+
+log "formatting"
+mkfs.vfat -F 32 -n GLACE-EFI "$(part 2)" >/dev/null
+mkfs.ext4 -F -q -L GlaceOS "$(part 3)"
+mkdir -p "$TARGET"
+mount "$(part 3)" "$TARGET"
+progress 10 prepare
+
+# --------------------------------------------------------------------- copy
+log "copying the system"
+last=-1
+unsquashfs -f -d "$TARGET" -percentage "$SQUASHFS" 2>/dev/null | while read -r pct; do
+    [[ "$pct" =~ ^[0-9]+$ ]] || continue
+    p=$((12 + pct * 68 / 100))
+    if [ "$p" -ne "$last" ]; then
+        progress "$p" copy
+        last=$p
+    fi
+done
+[ -x "$TARGET/usr/bin/glace-server" ] || fail "system copy is incomplete"
+
+log "copying your settings"
+mkdir -p "$TARGET/home/$TV_USER"
+if [ -d "/home/$TV_USER" ]; then
+    rsync -aHAX --exclude='.cache/' "/home/$TV_USER/" "$TARGET/home/$TV_USER/"
+fi
+if [ -d /etc/NetworkManager/system-connections ]; then
+    rsync -a /etc/NetworkManager/system-connections/ "$TARGET/etc/NetworkManager/system-connections/"
+fi
+if [ -d /var/lib/bluetooth ]; then
+    rsync -a /var/lib/bluetooth/ "$TARGET/var/lib/bluetooth/"
+fi
+cp -P /etc/localtime "$TARGET/etc/localtime" 2>/dev/null || true
+cp /etc/timezone "$TARGET/etc/timezone" 2>/dev/null || true
+cp /etc/hostname "$TARGET/etc/hostname" 2>/dev/null || true
+cp /etc/hosts "$TARGET/etc/hosts" 2>/dev/null || true
+: >"$TARGET/etc/machine-id"
+rm -f "$TARGET/var/lib/dbus/machine-id"
+progress 81 copy
+
+# --------------------------------------------------------------------- boot
+progress 82 boot
+mkdir -p "$TARGET/boot/efi"
+mount "$(part 2)" "$TARGET/boot/efi"
+
+root_uuid=$(blkid -s UUID -o value "$(part 3)")
+efi_uuid=$(blkid -s UUID -o value "$(part 2)")
+cat >"$TARGET/etc/fstab" <<EOF
+# GlaceOS
+UUID=$root_uuid  /          ext4  errors=remount-ro,noatime  0 1
+UUID=$efi_uuid   /boot/efi  vfat  umask=0077                 0 1
+EOF
+
+for m in dev dev/pts proc sys run; do
+    mkdir -p "$TARGET/$m"
+    mount --bind "/$m" "$TARGET/$m"
+done
+if [ -d /sys/firmware/efi/efivars ]; then
+    mount --bind /sys/firmware/efi/efivars "$TARGET/sys/firmware/efi/efivars" 2>/dev/null || true
+fi
+printf '#!/bin/sh\nexit 101\n' >"$TARGET/usr/sbin/policy-rc.d"
+chmod +x "$TARGET/usr/sbin/policy-rc.d"
+
+log "removing the live system tools"
+live_pkgs=$(in_target dpkg-query -W -f '${binary:Package} ${db:Status-Status}\n' \
+    live-boot live-boot-initramfs-tools live-config live-config-systemd live-tools 2>/dev/null |
+    awk '$2 == "installed" {print $1}' || true)
+if [ -n "$live_pkgs" ]; then
+    # shellcheck disable=SC2086
+    in_target apt-get -y -q purge $live_pkgs
+fi
+in_target chown -R "$TV_USER:$TV_USER" "/home/$TV_USER" 2>/dev/null || true
+progress 86 boot
+
+log "building the initramfs"
+in_target update-initramfs -u -k all
+progress 90 boot
+
+log "installing the boot loader"
+# UEFI, with an NVRAM entry when we booted in UEFI mode, plus the removable
+# path (EFI/BOOT/BOOTX64.EFI) for firmwares that forget their entries.
+if [ -d /sys/firmware/efi ]; then
+    in_target grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GlaceOS \
+        --recheck --force-extra-removable \
+        || in_target grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GlaceOS \
+            --recheck --no-nvram --removable
+else
+    in_target grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GlaceOS \
+        --no-nvram --removable || log "UEFI boot loader skipped"
+fi
+# Legacy BIOS, through the 1 MiB BIOS boot partition.
+in_target grub-install --target=i386-pc --recheck "$DISK" || log "BIOS boot loader skipped"
+in_target update-grub
+progress 95 boot
+
+# ------------------------------------------------------------------- finish
+progress 96 finish
+rm -f "$TARGET/usr/sbin/policy-rc.d"
+sync
+cleanup
+trap - ERR
+progress 100 finish
+echo DONE
