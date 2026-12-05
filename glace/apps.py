@@ -376,7 +376,20 @@ class ShellManager:
         if pid:
             signal_tree(pid, signal.SIGTERM)
 
+    def _kill_stale(self) -> None:
+        """Close the shell window a previous (crashed) server left behind."""
+        try:
+            pid = int((self.paths.runtime / "launch" / "shell.pid").read_text().strip())
+            with open(f"/proc/{pid}/cmdline", "rb") as fh:
+                cmdline = fh.read()
+        except (OSError, ValueError):
+            return
+        if b"--class=glace-shell" in cmdline:
+            log.info("closing the shell left by a previous server (pid %d)", pid)
+            signal_tree(pid, signal.SIGTERM)
+
     async def _supervise(self) -> None:
+        self._kill_stale()
         delay = 1.0
         while True:
             started = time.monotonic()

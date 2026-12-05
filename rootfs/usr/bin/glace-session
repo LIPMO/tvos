@@ -1,0 +1,21 @@
+#!/bin/sh
+# GlaceOS session, started by greetd for the TV user: Sway as a kiosk
+# compositor; Sway then starts the GlaceOS server (glace.service).
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=sway:GlaceOS
+export XDG_SESSION_DESKTOP=glace
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM="wayland;xcb"
+export _JAVA_AWT_WM_NONREPARENTING=1
+export WLR_RENDERER_ALLOW_SOFTWARE=1
+# Virtual machines rarely have hardware cursor planes.
+if systemd-detect-virt -q --vm 2>/dev/null; then
+    export WLR_NO_HARDWARE_CURSORS=1
+fi
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/glace"
+mkdir -p "$state" "$HOME/.config/glace/sway"
+# Sway refuses an include that matches no file.
+[ -e "$HOME/.config/glace/sway/outputs.conf" ] || : >"$HOME/.config/glace/sway/outputs.conf"
+[ -f "$state/sway.log" ] && mv -f "$state/sway.log" "$state/sway.log.old"
+exec sway --unsupported-gpu --config /etc/glace/sway/config >"$state/sway.log" 2>&1

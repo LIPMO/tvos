@@ -1,0 +1,4 @@
+# The TV user may run the GlaceOS admin helper (system updates, host name,
+# time zone, installation to disk) and nothing else. The helper validates
+# its arguments.
+tv ALL=(root) NOPASSWD: /usr/lib/glace/glace-admin

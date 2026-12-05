@@ -1,0 +1,12 @@
+# GlaceOS: the TV logs in by itself, straight into the TV interface.
+[terminal]
+vt = 7
+
+[initial_session]
+command = "/usr/bin/glace-session"
+user = "tv"
+
+# If the session ever ends, start it again instead of showing a login prompt.
+[default_session]
+command = "/usr/bin/glace-session"
+user = "tv"

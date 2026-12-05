@@ -1,0 +1,25 @@
+#!/bin/sh
+# live-build configuration of the GlaceOS ISO (run by "lb config").
+set -e
+
+lb config noauto \
+    --mode debian \
+    --distribution trixie \
+    --architectures amd64 \
+    --archive-areas "main contrib non-free non-free-firmware" \
+    --binary-images iso-hybrid \
+    --debian-installer none \
+    --memtest none \
+    --firmware-binary true \
+    --firmware-chroot true \
+    --linux-flavours amd64 \
+    --security true \
+    --updates true \
+    --apt-recommends true \
+    --cache-packages true \
+    --image-name glaceos \
+    --iso-application "GlaceOS" \
+    --iso-publisher "GlaceOS" \
+    --iso-volume "GlaceOS" \
+    --bootappend-live "boot=live components quiet splash loglevel=3 vt.global_cursor_default=0 username=tv hostname=glaceos locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris" \
+    "${@}"

@@ -164,16 +164,23 @@ in_target update-initramfs -u -k all
 progress 90 boot
 
 log "installing the boot loader"
-# UEFI, with an NVRAM entry when we booted in UEFI mode, plus the removable
-# path (EFI/BOOT/BOOTX64.EFI) for firmwares that forget their entries.
-if [ -d /sys/firmware/efi ]; then
-    in_target grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GlaceOS \
-        --recheck --force-extra-removable \
-        || in_target grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GlaceOS \
-            --recheck --no-nvram --removable
+# UEFI: Debian's signed GRUB (behind shim, for Secure Boot) looks for its files
+# in EFI/debian, so it stays there; the firmware entry is named GlaceOS. A copy
+# also goes to the removable path (EFI/BOOT/BOOTX64.EFI) for firmwares that
+# forget their entries.
+if in_target grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=debian \
+    --recheck --no-nvram --force-extra-removable; then
+    if [ -d /sys/firmware/efi/efivars ] && command -v efibootmgr >/dev/null; then
+        loader='\EFI\debian\grubx64.efi'
+        [ -f "$TARGET/boot/efi/EFI/debian/shimx64.efi" ] && loader='\EFI\debian\shimx64.efi'
+        for n in $(efibootmgr | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} GlaceOS.*/\1/p'); do
+            efibootmgr -q -b "$n" -B || true
+        done
+        efibootmgr -q --create --disk "$DISK" --part 2 --label GlaceOS --loader "$loader" \
+            || log "no firmware boot entry (the removable path will be used)"
+    fi
 else
-    in_target grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GlaceOS \
-        --no-nvram --removable || log "UEFI boot loader skipped"
+    log "UEFI boot loader skipped"
 fi
 # Legacy BIOS, through the 1 MiB BIOS boot partition.
 in_target grub-install --target=i386-pc --recheck "$DISK" || log "BIOS boot loader skipped"

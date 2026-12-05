@@ -1,0 +1,34 @@
+# GlaceOS compositor configuration.
+#
+# Sway is only a kiosk here: no bars, borders, gaps or key bindings. Every
+# application lives alone, full screen, on its own workspace and the GlaceOS
+# server drives everything through Sway's IPC socket.
+
+default_border none
+default_floating_border none
+hide_edge_borders both
+gaps inner 0
+gaps outer 0
+titlebar_border_thickness 0
+titlebar_padding 1
+focus_follows_mouse no
+focus_on_window_activation focus
+mouse_warping none
+popup_during_fullscreen smart
+xwayland enable
+
+seat * hide_cursor 2500
+seat * hide_cursor when-typing enable
+seat * xcursor_theme Adwaita 32
+
+output * bg #04070f solid_color
+
+# The shell lives on the home workspace.
+workspace glace-home
+
+# System defaults, then what the TV user chose in Settings (display modes...).
+include /etc/glace/sway/config.d/*.conf
+include ~/.config/glace/sway/*.conf
+
+# Start the GlaceOS server as a systemd user service (restarted on failure).
+exec "systemctl --user import-environment SWAYSOCK WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user restart glace.service"

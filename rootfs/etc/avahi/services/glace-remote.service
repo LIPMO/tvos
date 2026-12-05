@@ -1,0 +1,16 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<!-- Lets the GlaceOS Remote phone app find this TV on the local network. -->
+<service-group>
+  <name replace-wildcards="yes">GlaceOS (%h)</name>
+  <service>
+    <type>_glace-remote._tcp</type>
+    <port>8788</port>
+    <txt-record>path=/</txt-record>
+  </service>
+  <service>
+    <type>_http._tcp</type>
+    <port>8788</port>
+    <txt-record>path=/</txt-record>
+  </service>
+</service-group>

@@ -1,0 +1,25 @@
+// GlaceOS: the TV user manages networks, Bluetooth, power and Flatpak apps
+// without password prompts (there is no keyboard on a TV).
+polkit.addRule(function (action, subject) {
+    if (subject.user !== "tv") {
+        return polkit.Result.NOT_HANDLED;
+    }
+    var id = action.id;
+    if (id.indexOf("org.freedesktop.NetworkManager.") === 0 ||
+        id.indexOf("org.bluez.") === 0 ||
+        id.indexOf("org.freedesktop.Flatpak.") === 0 ||
+        id.indexOf("org.freedesktop.UPower.") === 0 ||
+        id === "org.freedesktop.login1.power-off" ||
+        id === "org.freedesktop.login1.power-off-multiple-sessions" ||
+        id === "org.freedesktop.login1.reboot" ||
+        id === "org.freedesktop.login1.reboot-multiple-sessions" ||
+        id === "org.freedesktop.login1.suspend" ||
+        id === "org.freedesktop.login1.suspend-multiple-sessions" ||
+        id === "org.freedesktop.login1.set-wall-message" ||
+        id === "org.freedesktop.timedate1.set-timezone" ||
+        id === "org.freedesktop.hostname1.set-hostname" ||
+        id === "org.freedesktop.hostname1.set-static-hostname") {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

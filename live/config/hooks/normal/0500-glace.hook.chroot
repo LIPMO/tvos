@@ -1,0 +1,6 @@
+#!/bin/sh
+# Inside the image: create the TV user, enable the services, set French
+# defaults (the installed system keeps whatever the live session changed).
+set -e
+GLACE_LOCALE=fr_FR.UTF-8 GLACE_KEYMAP=fr GLACE_TIMEZONE=Europe/Paris GLACE_HOSTNAME=glaceos \
+    /usr/lib/glace/setup-system --chroot

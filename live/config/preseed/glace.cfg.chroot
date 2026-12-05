@@ -1,0 +1,10 @@
+# Packages installed in the image must not touch the build machine's firmware.
+grub-efi-amd64 grub2/update_nvram boolean false
+grub-efi-amd64 grub2/force_efi_extra_removable boolean false
+grub-pc grub-pc/install_devices multiselect
+grub-pc grub-pc/install_devices_empty boolean true
+locales locales/default_environment_locale select fr_FR.UTF-8
+locales locales/locales_to_be_generated multiselect fr_FR.UTF-8 UTF-8, en_US.UTF-8 UTF-8
+keyboard-configuration keyboard-configuration/xkb-keymap select fr
+tzdata tzdata/Areas select Europe
+tzdata tzdata/Zones/Europe select Paris

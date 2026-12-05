@@ -1,0 +1,17 @@
+{
+  "AutoplayAllowed": true,
+  "BackgroundModeEnabled": false,
+  "BrowserLabsEnabled": false,
+  "CommandLineFlagSecurityWarningsEnabled": false,
+  "DefaultBrowserSettingEnabled": false,
+  "DefaultGeolocationSetting": 2,
+  "DefaultNotificationsSetting": 2,
+  "HardwareAccelerationModeEnabled": true,
+  "MetricsReportingEnabled": false,
+  "PasswordManagerEnabled": true,
+  "PrivacySandboxPromptEnabled": false,
+  "PromotionalTabsEnabled": false,
+  "ShowCastIconInToolbar": false,
+  "SpellcheckEnabled": false,
+  "TranslateEnabled": false
+}

@@ -1,0 +1,18 @@
+[Unit]
+Description=GlaceOS TV interface server
+Documentation=https://github.com/lipmo/tvos
+After=pipewire.service wireplumber.service
+Wants=pipewire.service wireplumber.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/glace-server
+Restart=always
+RestartSec=1
+# The shell and the apps are started by Sway, outside this unit.
+KillMode=mixed
+TimeoutStopSec=10
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

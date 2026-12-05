@@ -1,0 +1,4 @@
+#!/bin/sh
+# GlaceOS server: HTTP/WebSocket bridge between the TV shell and the system.
+export PYTHONPATH="/usr/share/glace${PYTHONPATH:+:$PYTHONPATH}"
+exec /usr/bin/python3 -m glace "$@"

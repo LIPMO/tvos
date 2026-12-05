@@ -1,0 +1,95 @@
+# Debian 13 (trixie) packages of a GlaceOS TV.
+# Used by scripts/install.sh and by the live ISO build.
+
+# Session: Sway kiosk compositor, autologin, Xwayland for older games
+sway
+swaybg
+xwayland
+greetd
+dbus-user-session
+polkitd
+sudo
+plymouth
+plymouth-themes
+fonts-inter
+fonts-noto-color-emoji
+fonts-noto-cjk
+adwaita-icon-theme
+xdg-desktop-portal-wlr
+xdg-desktop-portal-gtk
+grim
+
+# The GlaceOS server
+python3
+python3-aiohttp
+python3-evdev
+python3-qrcode
+
+# Web apps (YouTube, Netflix, Xbox Cloud Gaming, GeForce NOW...) and the shell
+chromium
+chromium-l10n
+
+# Apps from Flathub (Moonlight, Steam Link, Kodi add-ons...), Kodi
+flatpak
+kodi
+kodi-inputstream-adaptive
+
+# Sound, Bluetooth controllers and headsets
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+libspa-0.2-bluetooth
+bluez
+bluez-firmware
+
+# Network, phone remote discovery (mDNS)
+network-manager
+avahi-daemon
+libnss-mdns
+ca-certificates
+curl
+
+# Graphics and hardware video decoding
+mesa-vulkan-drivers
+mesa-va-drivers
+intel-media-va-driver
+vainfo
+firmware-linux
+firmware-misc-nonfree
+firmware-amd-graphics
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-mediatek
+firmware-brcm80211
+intel-microcode
+amd64-microcode
+
+# System
+linux-image-amd64
+locales
+console-setup
+keyboard-configuration
+tzdata
+systemd-timesyncd
+zram-tools
+upower
+power-profiles-daemon
+pciutils
+usbutils
+zstd
+jq
+
+# Installation to disk (glace-install)
+squashfs-tools
+rsync
+dosfstools
+fdisk
+e2fsprogs
+efibootmgr
+grub-efi-amd64
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
+grub-pc-bin

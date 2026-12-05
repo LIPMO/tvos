@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=GlaceOS
+Description=GlaceOS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/glace
+ScriptFile=/usr/share/plymouth/themes/glace/glace.script

@@ -1,0 +1,3 @@
+# GlaceOS creates virtual input devices (keyboard/mouse emulation for apps and
+# the phone remote's virtual controller): let the "input" group use uinput.
+KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"
