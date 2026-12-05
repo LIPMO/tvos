@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>GlaceOS</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #04070f; color: #fff; font-family: "Inter", "Roboto", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; user-select: none; }
+  .bg { position: fixed; inset: 0; background: radial-gradient(120% 80% at 50% 0%, #0d2244, #04070f 70%); overflow: hidden; }
+  .bg i { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; filter: blur(60px); opacity: .5; animation: drift 24s ease-in-out infinite alternate; }
+  .bg i:nth-child(1) { left: -30vmax; top: -30vmax; background: radial-gradient(circle, #1d7fe0, transparent 62%); }
+  .bg i:nth-child(2) { right: -40vmax; top: 20vh; background: radial-gradient(circle, #6a3df0, transparent 62%); animation-delay: -10s; opacity: .35; }
+  @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.1); } }
+  main { position: relative; height: 100%; display: flex; flex-direction: column; padding: 48px 22px 28px; overflow-y: auto; }
+  .glass { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 45%, rgba(255,255,255,.09)); backdrop-filter: blur(22px) saturate(1.9); -webkit-backdrop-filter: blur(22px) saturate(1.9);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.12), 0 18px 40px rgba(0,0,0,.3); }
+  .orb { width: 104px; height: 104px; margin: 10px auto 22px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff, #8fd6ff 18%, #2d7fe0 55%, #0b2a66 100%);
+    box-shadow: 0 30px 80px rgba(45,127,224,.55), inset 0 -10px 30px rgba(0,0,0,.35); animation: float 6s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+  h1 { margin: 0; text-align: center; font-size: 30px; font-weight: 780; letter-spacing: -.035em; }
+  p.lead { margin: 10px auto 26px; max-width: 330px; text-align: center; color: rgba(255,255,255,.66); font-size: 15px; line-height: 1.5; }
+  .section { display: flex; align-items: center; gap: 10px; margin: 0 6px 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+  .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.2); border-top-color: #fff; animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .list { display: grid; gap: 10px; margin-bottom: 26px; }
+  .tv { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 0 18px; border: 0; border-radius: 22px; color: #fff; font: inherit; text-align: left; animation: pop .4s cubic-bezier(.34,1.4,.5,1) both; }
+  .tv:active { transform: scale(.97); }
+  @keyframes pop { from { opacity: 0; transform: scale(.94); } }
+  .tv .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(160deg, #2b9bff, #0a3f9e); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+  .tv .ic svg { width: 24px; height: 24px; }
+  .tv b { display: block; font-size: 17px; font-weight: 700; }
+  .tv small { color: rgba(255,255,255,.55); font-size: 13px; }
+  .empty { padding: 20px; border-radius: 22px; color: rgba(255,255,255,.55); font-size: 14px; line-height: 1.5; text-align: center; }
+  .manual { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  input { min-width: 0; height: 56px; padding: 0 18px; border: 0; border-radius: 18px; outline: none; color: #fff; font: inherit; font-size: 17px; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); user-select: text; }
+  input:focus { box-shadow: inset 0 0 0 2px #64d2ff; }
+  button.go { height: 56px; padding: 0 22px; border: 0; border-radius: 18px; color: #fff; font: inherit; font-weight: 700; background: linear-gradient(180deg, #2b9bff, #0a6fe0); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 10px 26px rgba(10,132,255,.35); }
+  .help { margin: 22px 6px 0; color: rgba(255,255,255,.45); font-size: 13px; line-height: 1.55; }
+  .banner { margin: 0 0 18px; padding: 12px 16px; border-radius: 16px; background: rgba(255,69,58,.18); color: #ffb3ad; font-size: 14px; font-weight: 600; text-align: center; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i></div>
+<main>
+  <div class="orb"></div>
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+  <div class="banner hidden" id="offline" data-t="offline"></div>
+  <div class="section"><span data-t="found"></span><span class="spin" id="spin"></span></div>
+  <div class="list" id="list"><div class="empty glass" id="empty" data-t="searching"></div></div>
+  <div class="section" data-t="manual"></div>
+  <form class="manual" id="form">
+    <input id="addr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.20">
+    <button class="go" type="submit" data-t="connect"></button>
+  </form>
+  <p class="help" data-t="help"></p>
+</main>
+<script>
+  const STR = {
+    fr: { title: "GlaceOS Télécommande", lead: "Choisissez votre télé. Elle doit être sur le même réseau Wi‑Fi que ce téléphone.",
+      found: "Télés à proximité", searching: "Recherche des télés GlaceOS sur votre réseau…", none: "Aucune télé trouvée pour l'instant. Vérifiez que la télé est allumée et sur le même Wi‑Fi.",
+      manual: "Ou entrez son adresse", connect: "Connecter", offline: "La télé ne répond pas. Choisissez‑la de nouveau.",
+      help: "L'adresse et le code d'association sont affichés sur la télé dans Réglages › Télécommande.", scanError: "La recherche automatique n'est pas disponible : entrez l'adresse de la télé.", invalid: "Adresse invalide" },
+    en: { title: "GlaceOS Remote", lead: "Choose your TV. It must be on the same Wi‑Fi network as this phone.",
+      found: "Nearby TVs", searching: "Looking for GlaceOS TVs on your network…", none: "No TV found yet. Check that the TV is on and on the same Wi‑Fi.",
+      manual: "Or enter its address", connect: "Connect", offline: "The TV is not answering. Choose it again.",
+      help: "The address and pairing code are shown on the TV in Settings › Remote.", scanError: "Automatic search is unavailable: enter the TV address.", invalid: "Invalid address" },
+  };
+  const app = window.GlaceApp;
+  const lang = app && app.lang && app.lang() === "fr" ? "fr" : (navigator.language || "").startsWith("fr") ? "fr" : "en";
+  const t = (k) => STR[lang][k];
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+  if (location.hash === "#offline") document.getElementById("offline").classList.remove("hidden");
+
+  const list = document.getElementById("list");
+  const empty = document.getElementById("empty");
+  const tvs = new Map();
+  const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg>';
+  const vib = () => { try { app && app.vibrate(10); } catch (e) {} };
+
+  window.onScanStart = () => { document.getElementById("spin").classList.remove("hidden"); };
+  window.onScanError = () => { empty.textContent = t("scanError"); document.getElementById("spin").classList.add("hidden"); };
+  window.onTv = (name, url) => {
+    if (tvs.has(name)) { tvs.get(name).url = url; return; }
+    empty.classList.add("hidden");
+    const el = document.createElement("button");
+    el.className = "tv glass";
+    el.innerHTML = `<span class="ic">${ICON}</span><span><b></b><small></small></span>`;
+    el.querySelector("b").textContent = name;
+    el.querySelector("small").textContent = url.replace(/^http:\/\//, "").replace(/\/$/, "");
+    const entry = { el, url };
+    el.addEventListener("click", () => { vib(); app && app.open(entry.url); });
+    tvs.set(name, entry);
+    list.appendChild(el);
+  };
+  window.onTvLost = (name) => {
+    const entry = tvs.get(name);
+    if (entry) { entry.el.remove(); tvs.delete(name); }
+    if (!tvs.size) empty.classList.remove("hidden");
+  };
+  setTimeout(() => { if (!tvs.size) empty.textContent = t("none"); }, 8000);
+
+  document.getElementById("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const value = document.getElementById("addr").value;
+    vib();
+    if (!app || !app.open(value)) alert(t("invalid"));
+  });
+  if (app && app.scan) app.scan();
+</script>
+</body>
+</html>

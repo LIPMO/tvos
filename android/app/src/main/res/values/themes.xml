@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="GlaceTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">#FF060B18</item>
+        <item name="android:navigationBarColor">#FF04070F</item>
+        <item name="android:colorAccent">#FF64D2FF</item>
+    </style>
+</resources>

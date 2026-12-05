@@ -11,3 +11,8 @@ live/cache/
 live/chroot/
 live/binary/
 live/config/includes.chroot/usr/share/glace/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk

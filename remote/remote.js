@@ -27,7 +27,7 @@ const STRINGS = {
     kbdPlaceholder: "Votre texte…", send: "Envoyer", sendGo: "Envoyer et valider", tvKeyboard: "Clavier de la télé",
     appsTitle: "Applications", opening: "Ouverture de {name}…",
     power: "Alimentation", sleep: "Mettre en veille", screenOff: "Éteindre l'écran", reboot: "Redémarrer", poweroff: "Éteindre",
-    forget: "Oublier cette télé", confirmOff: "Éteindre la télé ?", confirmReboot: "Redémarrer la télé ?", cancel: "Annuler",
+    forget: "Oublier cette télé", switchTv: "Changer de télé", confirmOff: "Éteindre la télé ?", confirmReboot: "Redémarrer la télé ?", cancel: "Annuler",
     pairTitle: "Associer à {name}", pairText: "Entrez le code à 6 chiffres affiché sur la télé.",
     pairClosed: "Sur la télé, ouvrez Réglages › Télécommande pour afficher le code.",
     pair: "Associer", badPin: "Code incorrect", renewed: "Trop d'essais : un nouveau code est affiché sur la télé",
@@ -46,7 +46,7 @@ const STRINGS = {
     kbdPlaceholder: "Your text…", send: "Send", sendGo: "Send and submit", tvKeyboard: "TV keyboard",
     appsTitle: "Apps", opening: "Opening {name}…",
     power: "Power", sleep: "Sleep", screenOff: "Turn off screen", reboot: "Restart", poweroff: "Shut down",
-    forget: "Forget this TV", confirmOff: "Shut down the TV?", confirmReboot: "Restart the TV?", cancel: "Cancel",
+    forget: "Forget this TV", switchTv: "Choose another TV", confirmOff: "Shut down the TV?", confirmReboot: "Restart the TV?", cancel: "Cancel",
     pairTitle: "Pair with {name}", pairText: "Enter the 6-digit code shown on the TV.",
     pairClosed: "On the TV, open Settings › Remote to show the code.",
     pair: "Pair", badPin: "Wrong code", renewed: "Too many attempts: a new code is shown on the TV",
@@ -67,7 +67,14 @@ const h = (html) => {
   return tpl.content.firstElementChild;
 };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const haptic = (ms = 8) => { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* ignore */ } };
+// window.GlaceApp exists inside the Android app (real haptics, TV picker).
+const native = window.GlaceApp || null;
+const haptic = (ms = 8) => {
+  try {
+    if (native) native.vibrate(Array.isArray(ms) ? ms[0] : ms);
+    else if (navigator.vibrate) navigator.vibrate(ms);
+  } catch { /* ignore */ }
+};
 
 let toastTimer = 0;
 function toast(text) {
@@ -536,8 +543,9 @@ function powerMenu() {
     { label: t("screenOff"), icon: "display", action: () => api("power/screen-off", "POST").catch(() => {}) },
     { label: t("reboot"), icon: "restart", action: () => confirmSheet(t("confirmReboot"), t("reboot"), () => api("power/reboot", "POST").catch(() => {})) },
     { label: t("poweroff"), icon: "power", danger: true, action: () => confirmSheet(t("confirmOff"), t("poweroff"), () => api("power/poweroff", "POST").catch(() => {})) },
+    native ? { label: t("switchTv"), icon: "tv", action: () => native.chooseTv() } : null,
     { label: t("forget"), icon: "trash", danger: true, action: () => forget(true) },
-  ]);
+  ].filter(Boolean));
 }
 
 // --------------------------------------------------------------- render
