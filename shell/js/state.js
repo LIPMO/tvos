@@ -35,6 +35,8 @@ export function apply(data) {
   state.storeAvailable = data.store_available;
   state.inputAvailable = data.input_available;
   state.live = !!data.live;
+  state.profiles = data.profiles || { profiles: [], current: null };
+  state.surface = data.surface || {};
   emit("state", state);
 }
 

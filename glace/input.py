@@ -84,6 +84,34 @@ def is_guide_only(dev, caps: dict) -> bool:
     return bool(keys & {E.KEY_HOMEPAGE, E.KEY_RECORD}) and any(w in name for w in ("xbox", "controller", "gamepad"))
 
 
+EDGE = 0.04          # a gesture starts within 4 % of a screen edge...
+MIN_TRAVEL = 0.12    # ...and travels at least 12 % of the screen inward
+
+
+def is_touchscreen(dev, caps: dict) -> bool:
+    abs_codes = {c[0] if isinstance(c, tuple) else c for c in caps.get(E.EV_ABS, [])}
+    try:
+        direct = E.INPUT_PROP_DIRECT in dev.input_props()
+    except Exception:
+        direct = False
+    return direct and E.ABS_X in abs_codes and E.ABS_Y in abs_codes and E.BTN_TOUCH in caps.get(E.EV_KEY, [])
+
+
+def edge_gesture(start: tuple[float, float], end: tuple[float, float]) -> str | None:
+    """System gestures on the touchscreen, from normalized (0..1) points:
+    swipe up from the bottom edge = home, down from the top edge = control
+    center, right from the left edge = back."""
+    sx, sy = start
+    dx, dy = end[0] - sx, end[1] - sy
+    if sy > 1 - EDGE and -dy > MIN_TRAVEL and abs(dx) < -dy:
+        return "home"
+    if sy < EDGE and dy > MIN_TRAVEL and abs(dx) < dy:
+        return "control-center"
+    if sx < EDGE and dx > MIN_TRAVEL and abs(dy) < dx:
+        return "back"
+    return None
+
+
 class Pad:
     """State of one physical controller."""
 
@@ -208,6 +236,10 @@ class InputManager:
                     self.bus.publish("controller", {"event": "connected", "name": dev.name})
                 self._grab(pad, self.mode != "none")
                 self._tasks.append(asyncio.create_task(self._read(path, pad)))
+            elif is_touchscreen(dev, caps):
+                log.info("touchscreen: %s (%s)", dev.name, path)
+                self.watch_only[path] = dev
+                self._tasks.append(asyncio.create_task(self._touch(path, dev)))
             elif E.EV_KEY in caps or E.EV_REL in caps:
                 # Keyboards, remotes and mice only count as activity.
                 self.watch_only[path] = dev
@@ -228,6 +260,56 @@ class InputManager:
             pass
         finally:
             self.watch_only.pop(path, None)
+
+    async def _touch(self, path: str, dev) -> None:
+        """Watch the touchscreen (never grabbed: apps get every touch) for
+        edge swipes."""
+        ax, ay = dev.absinfo(E.ABS_X), dev.absinfo(E.ABS_Y)
+        cur = [0.5, 0.5]
+        start = None
+        pending = False
+        multi = False
+        last = 0.0
+        try:
+            async for ev in dev.async_read_loop():
+                if ev.type == E.EV_ABS and ev.code == E.ABS_X:
+                    cur[0] = (ev.value - ax.min) / max(1, ax.max - ax.min)
+                elif ev.type == E.EV_ABS and ev.code == E.ABS_Y:
+                    cur[1] = (ev.value - ay.min) / max(1, ay.max - ay.min)
+                elif ev.type == E.EV_KEY and ev.code == E.BTN_TOOL_DOUBLETAP and ev.value:
+                    multi = True
+                elif ev.type == E.EV_KEY and ev.code == E.BTN_TOUCH:
+                    if ev.value:
+                        pending, multi, start = True, False, None
+                        now = time.monotonic()
+                        if now - last > 1.0:
+                            last = now
+                            self.on_activity()
+                    else:
+                        if start and not multi:
+                            gesture = edge_gesture(start, (cur[0], cur[1]))
+                            if gesture:
+                                asyncio.create_task(self._gesture(gesture))
+                        start = None
+                elif ev.type == E.EV_SYN and pending:
+                    start, pending = (cur[0], cur[1]), False
+        except OSError:
+            pass
+        finally:
+            self.watch_only.pop(path, None)
+
+    async def _gesture(self, name: str) -> None:
+        log.debug("touch gesture: %s", name)
+        if name == "home":
+            await self._guide_short()
+        elif name == "control-center":
+            await self.apps.home()
+            self.bus.publish("guide", {"action": "control-center"})
+        elif name == "back":
+            if self.apps.current == "home":
+                self.bus.publish("guide", {"action": "back"})
+            else:
+                self.tap_key("KEY_ESC")
 
     async def _read(self, path: str, pad: Pad) -> None:
         try:
@@ -559,7 +641,7 @@ class InputManager:
 
 
 def batteries() -> list[dict]:
-    """Controller and peripheral batteries reported by the kernel."""
+    """The laptop battery and controller/peripheral batteries reported by the kernel."""
     out = []
     base = Path("/sys/class/power_supply")
     if not base.is_dir():
@@ -570,11 +652,13 @@ def batteries() -> list[dict]:
                 return (entry / name).read_text().strip()
             except OSError:
                 return ""
-        if read("scope") != "Device":
+        system = read("type") == "Battery" and read("scope") != "Device"
+        if read("scope") != "Device" and not system:
             continue
         capacity = read("capacity")
         out.append({
             "id": entry.name,
+            "system": system,
             "name": read("model_name") or entry.name,
             "capacity": int(capacity) if capacity.isdigit() else None,
             "level": read("capacity_level") or None,

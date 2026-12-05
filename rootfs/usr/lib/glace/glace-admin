@@ -8,6 +8,7 @@
 #   glace-admin hostname NAME
 #   glace-admin timezone Area/City
 #   glace-admin install /dev/DISK    install GlaceOS from the live USB stick
+#   glace-admin surface-drivers      Microsoft Surface touchscreen and pen support
 
 set -euo pipefail
 export LC_ALL=C PATH=/usr/sbin:/usr/bin:/sbin:/bin
@@ -69,8 +70,41 @@ install)
     exec /usr/lib/glace/glace-install "$disk" "$user"
     ;;
 
+surface-drivers)
+    # linux-surface kernel + iptsd (touchscreen, pen), from the linux-surface
+    # project (its signing key ships with GlaceOS). With Secure Boot on, their
+    # key is queued for enrollment: the next boot shows the blue MokManager
+    # screen (Enroll MOK > Continue > Yes > password "surface" > Reboot).
+    grep -qs "Surface" /sys/class/dmi/id/product_name || die "this is not a Microsoft Surface"
+    echo "Adding the linux-surface repository"
+    install -m 644 /usr/share/keyrings/linux-surface.asc /etc/apt/keyrings/linux-surface.asc 2>/dev/null \
+        || { mkdir -p /etc/apt/keyrings && install -m 644 /usr/share/keyrings/linux-surface.asc /etc/apt/keyrings/; }
+    echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/linux-surface.asc] https://pkg.surfacelinux.com/debian release main" \
+        >/etc/apt/sources.list.d/linux-surface.list
+    apt-get update -o Dir::Etc::sourcelist=sources.list.d/linux-surface.list -o Dir::Etc::sourceparts=- \
+        -o APT::Get::List-Cleanup=0 || die "cannot reach the linux-surface repository (network?)"
+    apt-get update || true
+    pkgs="linux-image-surface linux-headers-surface iptsd libwacom-surface"
+    sb=0
+    if od -An -t u1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null \
+        | awk '{exit !($NF == 1)}'; then
+        sb=1
+        pkgs="$pkgs linux-surface-secureboot-mok"
+    fi
+    echo "Installing $pkgs"
+    # shellcheck disable=SC2086
+    apt-get install -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $pkgs
+    systemctl enable iptsd 2>/dev/null || true
+    # Safety net: show the boot menu briefly, so the standard Debian kernel
+    # stays one key away if the Surface kernel ever fails to start.
+    printf 'GRUB_TIMEOUT=3\nGRUB_TIMEOUT_STYLE=menu\n' >/etc/default/grub.d/zz-glace-surface.cfg
+    update-grub
+    [ "$sb" -eq 1 ] && echo "MOK"
+    echo "Surface drivers installed"
+    ;;
+
 *)
-    echo "usage: glace-admin apt-check|apt-upgrade|hostname NAME|timezone ZONE|install DISK" >&2
+    echo "usage: glace-admin apt-check|apt-upgrade|hostname NAME|timezone ZONE|install DISK|surface-drivers" >&2
     exit 2
     ;;
 esac

@@ -448,3 +448,116 @@
 .inst-check svg { width: 4rem; height: 4rem; stroke-width: 2.6; }
 .inst-run .button { margin-top: 1rem; }
 .inst-actions { display: flex; gap: 1.2rem; }
+
+/* -------------------------------------------------------- touch & mouse */
+
+html { touch-action: none; }
+body.pointer-mode, body.pointer-mode * { cursor: default !important; }
+.focusable.touching { filter: brightness(1.18); }
+
+/* ------------------------------------------------------- laptop battery */
+
+.sys-battery { display: inline-flex; align-items: center; gap: 0.35rem; }
+.sys-battery .batt {
+  position: relative;
+  width: 1.7rem;
+  height: 0.85rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.25rem;
+  padding: 1px;
+  opacity: 0.9;
+}
+.sys-battery .batt::after {
+  content: "";
+  position: absolute;
+  right: -0.25rem;
+  top: 0.22rem;
+  width: 0.15rem;
+  height: 0.3rem;
+  border-radius: 0 0.1rem 0.1rem 0;
+  background: currentColor;
+}
+.sys-battery .batt i { display: block; height: 100%; border-radius: 0.12rem; background: currentColor; }
+.sys-battery.low { color: #ff453a; }
+.sys-battery svg { width: 0.95rem; height: 0.95rem; color: #ffd60a; }
+
+/* ------------------------------------------------------------- profiles */
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  font-weight: 760;
+  color: #fff;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55), transparent 45%), var(--c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0.5rem 1.2rem rgba(0, 0, 0, 0.3);
+  flex: none;
+}
+.avatar.big { width: 9rem; height: 9rem; font-size: 3.6rem; }
+.avatar.huge { width: 12rem; height: 12rem; font-size: 5rem; }
+.avatar.add { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35); }
+.avatar.add svg { width: 3.2rem; height: 3.2rem; }
+.avatar.sb-avatar { width: 1.7rem; height: 1.7rem; font-size: 0.85rem; margin-right: 0.2rem; box-shadow: none; }
+.avatar.row-avatar { width: 2.4rem; height: 2.4rem; font-size: 1.1rem; margin-right: 1rem; }
+.layer.pp-layer .scrim { background: rgba(2, 5, 12, 0.86); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); opacity: 1; }
+.profile-picker {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3.4rem;
+  animation: fade-up 500ms var(--ease-out) both;
+}
+.profile-picker h1 { margin: 0; font-size: 4rem; font-weight: 780; letter-spacing: -0.04em; }
+.pp-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 3rem; max-width: 80vw; }
+.pp-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.2rem;
+  border-radius: 2rem;
+  transition: transform var(--t-fast, 160ms) var(--ease-out);
+}
+.pp-item .pp-name { font-size: 1.4rem; font-weight: 600; color: var(--text-2); }
+.pp-item.focused { transform: scale(1.1); }
+.pp-item.focused .avatar { box-shadow: 0 0 0 0.35rem #fff, 0 1.4rem 3rem rgba(0, 0, 0, 0.45); }
+.pp-item.focused .pp-name { color: #fff; }
+.profile-picker .hints { position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%); }
+.ob-profile { display: flex; align-items: center; gap: 3rem; }
+.ob-pside { display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+.ob-pname { font-size: 2.2rem; font-weight: 720; min-height: 2.6rem; }
+.ob-colors { display: flex; gap: 0.8rem; }
+.ob-color {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.ob-color.focused { box-shadow: 0 0 0 0.25rem #fff; transform: scale(1.12); }
+.ob-color svg { width: 1.4rem; height: 1.4rem; stroke-width: 3; }
+
+/* --------------------------------------------------------- ambient mode */
+
+.saver.ambient { background: #000; }
+.saver.ambient::before, .saver.ambient::after { display: none; }
+.saver.ambient .s-clock {
+  left: 50%;
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  text-align: center;
+  transform: translate(-50%, -50%) translate(var(--dx, 0), var(--dy, 0));
+  transition: transform 4s ease-in-out;
+  opacity: 0.62;
+}
+.saver.ambient .s-time { font-weight: 200; }
+.s-extra { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 1rem; font-size: 1.3rem; color: var(--text-2); }
+.s-extra svg { width: 1.2rem; height: 1.2rem; }

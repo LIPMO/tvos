@@ -12,9 +12,12 @@ import { confirm, dialog, picker, rows, showView, toast } from "../ui.js";
 import { THEMES, themePreview } from "../wallpaper.js";
 import { keyboard } from "../overlays/keyboard.js";
 import { remoteCard } from "../overlays/remote.js";
+import { startSaver } from "../overlays/screensaver.js";
+import { COLORS, addProfile, avatar, selectProfile } from "../overlays/profiles.js";
 
 const SECTIONS = [
   { id: "general", icon: "gear", colors: ["#8e8e93", "#3a3a3c"] },
+  { id: "profiles", icon: "user", colors: ["#ff9f0a", "#c2410c"] },
   { id: "appearance", icon: "brush", colors: ["#ff9f0a", "#d6336c"] },
   { id: "network", icon: "wifi", colors: ["#0a84ff", "#0040a8"] },
   { id: "bluetooth", icon: "bluetooth", colors: ["#3b82f6", "#1e3a8a"] },
@@ -163,6 +166,9 @@ const PAGES = {
       }, { key: "tz" }),
       rows.toggle(t("general.clock24"), s.clock_24h, (v) => saveSettings({ clock_24h: v })),
       rows.section(t("general.saver")),
+      rows.toggle(t("general.ambientEco"), s.ambient_eco !== false, (v) => saveSettings({ ambient_eco: v }),
+        { sub: t("general.ambientEcoSub"), icon: "moon", colors: ["#5e5ce6", "#1c1a5e"] }),
+      rows.action(t("general.ambientNow"), () => setTimeout(startSaver, 300), { icon: "clock", colors: ["#64d2ff", "#0a5a9c"] }),
       rows.nav(t("general.saverAfter"), minutesLabel(s.screensaver_minutes), async () => {
         const v = await picker({ title: t("general.saverAfter"), value: s.screensaver_minutes,
           options: [0, 2, 5, 10, 15, 30].map((n) => ({ value: n, label: minutesLabel(n) })) });
@@ -470,8 +476,76 @@ const PAGES = {
       }, { icon: a.icon, colors: a.colors, key: `vis:${a.id}`, sub: tr(a.description).split(".")[0] }))));
   },
 
+  profiles(el) {
+    header(el, sectionMeta("profiles"), t("profiles.desc"));
+    const data = state.profiles || { profiles: [] };
+    const saved = (res) => { state.profiles = res; renderContent(true); };
+    const edit = async (p) => {
+      const isCurrent = p.id === data.current;
+      const choice = await dialog({
+        title: p.name, icon: "user", colors: [p.color, "#1c1c1e"],
+        actions: [
+          isCurrent ? null : { label: t("profiles.use"), value: "use", primary: true },
+          { label: t("profiles.rename"), value: "rename" },
+          { label: t("profiles.color"), value: "color" },
+          isCurrent || p.id === "main" ? null : { label: t("profiles.delete"), value: "delete", danger: true },
+          { label: t("common.cancel"), value: null },
+        ].filter(Boolean),
+      });
+      if (choice === "use") await selectProfile(p.id);
+      else if (choice === "rename") {
+        const name = await keyboard({ title: t("profiles.name"), value: p.name, maxLength: 24 });
+        if (name && name.trim()) saved(await api.patch(`profiles/${p.id}`, { name: name.trim() }));
+      } else if (choice === "color") {
+        const color = COLORS[(COLORS.indexOf(p.color) + 1) % COLORS.length];
+        saved(await api.patch(`profiles/${p.id}`, { color }));
+      } else if (choice === "delete") {
+        if (await confirm(t("profiles.deleteTitle", { name: p.name }), t("profiles.deleteBody"), t("profiles.delete"),
+          { danger: true, icon: "trash", colors: ["#ff6b5e", "#a51d14"] })) saved(await api.del(`profiles/${p.id}`));
+      }
+    };
+    el.append(h("div.list", data.profiles.map((p) => h("div.row.focusable", { activate: () => edit(p), data: { key: `p:${p.id}` } },
+      avatar(p, ".row-avatar"), h("span.row-label", p.name),
+      p.id === data.current ? h("span.row-value", t("profiles.current")) : null, svg("chevron", "chevron")))),
+    h("div.list", { style: { marginTop: "1rem" } },
+      data.profiles.length < 8 ? rows.action(t("profiles.add"), async () => { if (await addProfile()) renderContent(true); },
+        { icon: "plus", colors: ["#30d158", "#0b6b2c"], key: "add" }) : null,
+      rows.toggle(t("profiles.ask"), data.ask_on_start !== false, async (v) => { state.profiles = await api.patch("profiles", { ask_on_start: v }); },
+        { sub: t("profiles.askSub"), key: "ask" })),
+    rows.note(t("profiles.note")));
+  },
+
   system(el) {
     header(el, sectionMeta("system"), t("system.desc"));
+    if (state.surface && state.surface.surface) {
+      const box = h("div.list.surface-row");
+      const paint = () => {
+        const s = state.surface;
+        const sub = s.running ? (s.log[s.log.length - 1] || t("surface.working")) : s.error ? t("installer.failedBody", { error: s.error })
+          : s.installed ? t("surface.installed") : t("surface.sub");
+        box.replaceChildren(rows.action(t("surface.row"), async () => {
+          if (s.running || s.installed) return;
+          if (await confirm(t("surface.confirmTitle"), t("surface.confirmBody"), t("surface.install"), { icon: "download", colors: ["#0a84ff", "#5e5ce6"] })) {
+            state.surface = await api.post("surface/install");
+            paint();
+          }
+        }, { icon: "display", colors: ["#0a84ff", "#5e5ce6"], sub, key: "surface", value: s.running ? "…" : null }));
+      };
+      paint();
+      el.append(rows.section(t("surface.title")), box);
+      cleanup.push(on("surface", async (s) => {
+        state.surface = s;
+        paint();
+        if (s.done && !s.running) {
+          const go = await dialog({
+            title: t("surface.doneTitle"), body: s.mok ? t("surface.mokBody") : t("surface.doneBody"), icon: "check",
+            colors: ["#30d158", "#0b6b2c"],
+            actions: [{ label: t("installer.reboot"), value: true, primary: true }, { label: t("surface.later"), value: false }],
+          });
+          if (go) api.post("power/reboot");
+        }
+      }));
+    }
     if (state.live) {
       el.append(h("div.list.install-row",
         rows.nav(t("installer.row"), null, () => showView("installer"), {

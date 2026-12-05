@@ -8,6 +8,8 @@ import * as input from "./input.js";
 import { setRefraction } from "./liquid.js";
 import { controlCenterOpen, openControlCenter, toggleControlCenter } from "./overlays/controlcenter.js";
 import { initSaver, noteActivity, saverActive } from "./overlays/screensaver.js";
+import { avatar, currentProfile, openProfilePicker } from "./overlays/profiles.js";
+import { initTouch } from "./touch.js";
 import { openSwitcher } from "./overlays/switcher.js";
 import { play, setSoundEnabled } from "./sound.js";
 import { appName, app as findApp, refresh, state } from "./state.js";
@@ -55,10 +57,18 @@ function renderStatus() {
   const now = new Date();
   const net = state.network || {};
   const p = net.primary;
-  const pad = (state.batteries || []).find((b) => b.capacity != null);
+  const bats = state.batteries || [];
+  const sys = bats.find((b) => b.system && b.capacity != null);
+  const pad = bats.find((b) => !b.system && b.capacity != null);
+  const charging = sys && (sys.status === "Charging" || sys.status === "Full");
+  const profiles = (state.profiles && state.profiles.profiles) || [];
+  const me = profiles.length > 1 ? currentProfile() : null;
   bar.replaceChildren(
+    me ? avatar(me, ".sb-avatar") : null,
     state.mouseMode ? h("span.sb-item.sb-mouse", svg("mouse")) : null,
     pad ? h("span.sb-item.battery", svg("pad"), `${pad.capacity} %`) : null,
+    sys ? h(`span.sb-item.sys-battery${sys.capacity <= 15 && !charging ? ".low" : ""}`,
+      h("span.batt", h("i", { style: { width: `${sys.capacity}%` } })), charging ? svg("bolt") : null, `${sys.capacity} %`) : null,
     h("span.sb-item", svg(!p ? "wifi-off" : p.type === "ethernet" ? "ethernet" : "wifi")),
     h("span.sb-sep"),
     h("span.sb-time", now.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", hour12: !state.settings.clock_24h })),
@@ -84,6 +94,7 @@ function guideShort() {
 }
 
 function dispatch(action, { repeat } = {}) {
+  document.body.classList.remove("pointer-mode");
   if (saverActive()) {
     noteActivity();
     return;
@@ -170,6 +181,11 @@ on("guide", async ({ action, app: appId }) => {
   noteActivity();
   if (action === "home") guideShort();
   else if (action === "control-center") { closeAllLayers(); openControlCenter(); }
+  else if (action === "back") dispatch("back");
+  else if (action === "go-home") {
+    closeAllLayers();
+    if (view() && view().id !== "home" && view().id !== "onboarding" && view().id !== "installer") showView("home", {}, { push: false });
+  }
   else if (action === "switcher") { closeAllLayers(); openSwitcher(); }
   else if (action === "quit" && appId) {
     const a = findApp(appId);
@@ -227,6 +243,8 @@ on("volume", (a) => showVolume(a.volume, a.muted));
 on("display", (d) => { if (d.reverted) toast(t("toast.displayReverted"), "display"); });
 on("network", renderStatus);
 on("batteries", renderStatus);
+on("profiles", (p) => { state.profiles = p; renderStatus(); });
+on("surface", (s) => { state.surface = s; });
 on("settings", applySettings);
 on("hello", (s) => { applySettings(s.settings); renderStatus(); });
 on("connection", (up) => { if (up) refresh().catch(() => {}); });
@@ -249,6 +267,7 @@ async function boot() {
   wallpaper = new Wallpaper(document.getElementById("wallpaper"));
   for (const v of [home, settingsView, storeView, onboardingView, installerView]) registerView(v);
   input.start();
+  initTouch();
   await waitForServer();
   input.setHandleGuide(!!state.dev || !state.inputAvailable);
   applySettings(state.settings);
@@ -257,6 +276,8 @@ async function boot() {
   initSaver(wallpaper, () => hasLayers() || state.current !== "home" || (view() && view().id === "onboarding"));
   connect();
   showView(state.settings.first_run ? "onboarding" : "home", {}, { push: false });
+  const prof = state.profiles || {};
+  if (!state.settings.first_run && prof.ask_on_start && (prof.profiles || []).length > 1) openProfilePicker({ required: true });
   setTimeout(() => document.body.classList.remove("booting"), 500);
 }
 

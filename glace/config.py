@@ -106,6 +106,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "pinned": ["youtube", "xcloud", "moonlight", "netflix", "geforcenow", "steam", "kodi", "spotify"],
     "hidden": [],
     "remote_enabled": True,
+    "ambient_eco": True,
     "first_run": True,
 }
 
@@ -131,9 +132,16 @@ class Settings:
     """User settings persisted as JSON, validated against ``DEFAULT_SETTINGS``."""
 
     def __init__(self, path: Path) -> None:
+        self.load(path)
+
+    def load(self, path: Path, base: dict[str, Any] | None = None) -> None:
+        """(Re)load from ``path``; ``base`` fills what the file lacks (a new
+        profile starts from the device-wide choices)."""
         self.path = path
         stored = read_json(path, {})
         self._data = copy.deepcopy(DEFAULT_SETTINGS)
+        if base:
+            self._data.update(copy.deepcopy(base))
         if isinstance(stored, dict):
             for key, value in stored.items():
                 try:

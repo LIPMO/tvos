@@ -19,6 +19,7 @@ from .config import Paths, Settings, SettingsError
 from .events import EventBus
 from .idle import IdleManager
 from .input import InputManager, batteries
+from .profiles import Profiles
 from .remote import RemoteService
 from .system import timezones
 from .system.bluetooth import BluetoothError
@@ -58,7 +59,9 @@ class Glace:
         self.port = port
         self.paths = Paths()
         self.paths.ensure()
-        self.settings = Settings(self.paths.settings_file)
+        self.profiles = Profiles(self.paths)
+        self.settings = Settings(self.profiles.settings_file(self.profiles.current))
+        self.paths.web_profiles = self.profiles.web_dir(self.profiles.current)
         self.bus = EventBus()
         self.catalog = Catalog(self.paths)
         self.compositor = connect_compositor(dev)
@@ -74,6 +77,8 @@ class Glace:
             self.system_info = mock.mock_system_info
             self.batteries = mock.mock_batteries
             self.installer = mock.MockInstaller(self.bus)
+            self.energy = mock.MockEnergy()
+            self.surface = mock.MockSurface(self.bus)
         else:
             from .system.audio import Audio
             from .system.bluetooth import Bluetooth
@@ -92,6 +97,10 @@ class Glace:
             self.system_info = system_info
             self.batteries = batteries
             self.installer = Installer(self.paths.glace_admin, self.bus)
+            from .system.energy import Energy
+            from .system.surface import SurfaceDrivers
+            self.energy = Energy()
+            self.surface = SurfaceDrivers(self.paths.glace_admin, self.bus)
 
         self.apps = AppManager(self.paths, self.settings, self.catalog, self.compositor, self.bus,
                                self.store.installed, dev=dev)
@@ -203,6 +212,8 @@ class Glace:
             "store_available": self.store.available,
             "input_available": self.input.available,
             "live": self.live,
+            "profiles": self.profiles.public(),
+            "surface": self.surface.public(),
         }
 
     def routes(self) -> list[web.RouteDef]:
@@ -250,6 +261,15 @@ class Glace:
             r.get("/api/updates", self.h_updates),
             r.post("/api/updates/check", self.h_updates_check),
             r.post("/api/updates/install", self.h_updates_install),
+            r.get("/api/profiles", self.h_profiles),
+            r.post("/api/profiles", self.h_profile_add),
+            r.patch("/api/profiles", self.h_profiles_options),
+            r.patch("/api/profiles/{id}", self.h_profile_update),
+            r.delete("/api/profiles/{id}", self.h_profile_remove),
+            r.post("/api/profiles/{id}/select", self.h_profile_select),
+            r.post("/api/energy", self.h_energy),
+            r.get("/api/surface", self.h_surface),
+            r.post("/api/surface/install", self.h_surface_install),
             r.get("/api/installer", self.h_installer),
             r.post("/api/installer/start", self.h_installer_start),
             r.get("/api/system/info", self.h_info),
@@ -465,6 +485,62 @@ class Glace:
     async def h_installer_start(self, request):
         data = await body(request)
         return ok(await self.installer.start(str(data.get("disk", ""))))
+
+    # ------------------------------------------------------------ profiles
+
+    def _profiles_changed(self) -> web.Response:
+        data = self.profiles.public()
+        self.bus.publish("profiles", data)
+        return ok(data)
+
+    async def h_profiles(self, request):
+        return ok(self.profiles.public())
+
+    async def h_profile_add(self, request):
+        data = await body(request)
+        self.profiles.add(data.get("name"), data.get("color"))
+        return self._profiles_changed()
+
+    async def h_profiles_options(self, request):
+        data = await body(request)
+        if "ask_on_start" in data:
+            self.profiles.ask_on_start = bool(data["ask_on_start"])
+            self.profiles.save()
+        return self._profiles_changed()
+
+    async def h_profile_update(self, request):
+        self.profiles.update(request.match_info["id"], await body(request))
+        return self._profiles_changed()
+
+    async def h_profile_remove(self, request):
+        self.profiles.remove(request.match_info["id"])
+        return self._profiles_changed()
+
+    async def h_profile_select(self, request):
+        profile_id = request.match_info["id"]
+        if profile_id != self.profiles.current:
+            base = {"language": self.settings["language"], "first_run": False}
+            self.profiles.select(profile_id)
+            await self.apps.close_all()  # web apps reopen with this profile's accounts
+            self.settings.load(self.profiles.settings_file(profile_id), base=base)
+            self.paths.web_profiles = self.profiles.web_dir(profile_id)
+            self.paths.web_profiles.mkdir(parents=True, exist_ok=True)
+            self.bus.publish("settings", self.settings.as_dict())
+            await self.remote.apply_settings()
+        return self._profiles_changed()
+
+    # -------------------------------------------------------- energy, Surface
+
+    async def h_energy(self, request):
+        data = await body(request)
+        eco = bool(data.get("eco")) and self.settings.get("ambient_eco", True)
+        return ok(await self.energy.set_eco(eco))
+
+    async def h_surface(self, request):
+        return ok(self.surface.public())
+
+    async def h_surface_install(self, request):
+        return ok(await self.surface.install())
 
     async def h_osk(self, request):
         self.bus.publish("osk", {"action": "toggle", "app": self.apps.current})

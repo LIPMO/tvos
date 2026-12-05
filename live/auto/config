@@ -8,6 +8,7 @@ lb config noauto \
     --architectures amd64 \
     --archive-areas "main contrib non-free non-free-firmware" \
     --binary-images iso-hybrid \
+    --uefi-secure-boot enable \
     --debian-installer none \
     --memtest none \
     --firmware-binary true \

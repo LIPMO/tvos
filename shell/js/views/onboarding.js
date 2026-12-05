@@ -6,12 +6,13 @@ import * as focus from "../focus.js";
 import { setLanguage, t } from "../i18n.js";
 import { liquid } from "../liquid.js";
 import { play } from "../sound.js";
-import { saveSettings, state } from "../state.js";
+import { refresh, saveSettings, state } from "../state.js";
 import { resetHistory, showView, toast } from "../ui.js";
 import { THEMES, themePreview } from "../wallpaper.js";
 import { keyboard } from "../overlays/keyboard.js";
+import { COLORS, avatar, currentProfile } from "../overlays/profiles.js";
 
-const STEPS = ["welcome", "language", "network", "theme", "controls", "ready"];
+const STEPS = ["welcome", "language", "profile", "network", "theme", "controls", "ready"];
 const HELLOS = ["Bienvenue", "Welcome", "Bienvenido", "Willkommen", "Benvenuto", "Bem-vindo", "ようこそ", "Welkom"];
 
 let root = null;
@@ -94,6 +95,21 @@ const RENDER = {
       }).catch(() => list.replaceChildren());
     }
     return el;
+  },
+  profile() {
+    const p = currentProfile() || { id: "main", name: "", color: COLORS[0] };
+    const save = async (patch) => { await api.patch(`profiles/${p.id}`, patch); await refresh(); render(); };
+    const nameBtn = h("button.button.focusable", {
+      activate: async () => {
+        const name = await keyboard({ title: t("profiles.name"), value: p.name === "Moi" ? "" : p.name, maxLength: 24 });
+        if (name && name.trim()) save({ name: name.trim() });
+      },
+    }, svg("keyboard"), t("ob.profileName"));
+    const colors = h("div.ob-colors", COLORS.map((c) => h(`div.ob-color.focusable${c === p.color ? ".on" : ""}`,
+      { vars: { "--c": c }, activate: () => save({ color: c }) }, c === p.color ? svg("check") : null)));
+    return card(stepLabel(), h("h1", t("ob.profile")), h("p.lead", t("ob.profileLead")),
+      h("div.ob-body.ob-profile", avatar(p, ".huge"), h("div.ob-pside", h("div.ob-pname", p.name), nameBtn, colors)),
+      h("div.ob-actions", h("button.button.focusable.primary", { activate: next }, t("common.continue"))));
   },
   theme() {
     const grid = h("div.theme-grid", Object.keys(THEMES).map((name) =>

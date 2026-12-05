@@ -1,5 +1,6 @@
 // Control Center: quick toggles, volume, power and open apps.
 
+import { currentProfile, openProfilePicker } from "./profiles.js";
 import { api, on } from "../api.js";
 import { h, svg } from "../dom.js";
 import * as focus from "../focus.js";
@@ -81,6 +82,7 @@ function render(box) {
         h("span.row-label", appName(a)), svg("chevron", "chevron")))) : null,
     h("div.cc-foot",
       ccTile("phone", t("cc.remote"), t("cc.remoteSub"), () => { close(); setTimeout(openRemoteDialog, 200); }, { key: "remote" }),
+      ccTile("user", t("profiles.title"), (currentProfile() || {}).name, () => { close(); setTimeout(() => openProfilePicker(), 200); }, { key: "profiles" }),
       ccTile("gear", t("cc.settings"), null, () => { close(); showView("settings"); }, { key: "settings" })),
   );
 }

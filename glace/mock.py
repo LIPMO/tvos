@@ -240,7 +240,9 @@ async def mock_system_info() -> dict:
 
 
 def mock_batteries() -> list[dict]:
-    return [{"id": "xbox-controller-battery", "name": "Xbox Wireless Controller", "capacity": 78,
+    return [{"id": "BAT0", "system": True, "name": "Surface Battery", "capacity": 64,
+             "level": None, "status": "Charging"},
+            {"id": "xbox-controller-battery", "system": False, "name": "Xbox Wireless Controller", "capacity": 78,
              "level": None, "status": "Discharging"}]
 
 
@@ -283,3 +285,41 @@ class MockInstaller:
         await asyncio.sleep(0.6)
         self.state.update(running=False, progress=100, done=True)
         self.bus.publish("installer", self.public())
+
+
+class MockEnergy:
+    def __init__(self) -> None:
+        self.eco = False
+
+    async def set_eco(self, on: bool) -> dict:
+        self.eco = on
+        return {"eco": on}
+
+
+class MockSurface:
+    """Pretends to be a Surface without its touchscreen drivers."""
+
+    def __init__(self, bus: EventBus) -> None:
+        self.bus = bus
+        self.state = {"surface": True, "installed": False, "running": False, "done": False,
+                      "error": None, "mok": False, "log": []}
+
+    def public(self) -> dict:
+        return dict(self.state)
+
+    async def install(self) -> dict:
+        if not self.state["running"]:
+            self.state.update(running=True, done=False, error=None)
+            self.bus.publish("surface", self.public())
+            asyncio.create_task(self._run())
+        return self.public()
+
+    async def _run(self) -> None:
+        for line in ("Adding the linux-surface repository", "Installing linux-image-surface iptsd", "MOK"):
+            await asyncio.sleep(1.2)
+            if line == "MOK":
+                self.state["mok"] = True
+            self.state["log"] = (self.state["log"] + [line])[-6:]
+            self.bus.publish("surface", self.public())
+        self.state.update(running=False, done=True, installed=True)
+        self.bus.publish("surface", self.public())

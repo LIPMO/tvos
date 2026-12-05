@@ -289,6 +289,10 @@ export const rows = {
       return true;
     };
     row.set = (nv) => { v = nv; paint(); };
+    row.setRatio = (r) => {
+      const next = Math.min(max, Math.max(min, Math.round((min + r * (max - min)) / step) * step));
+      if (next !== v) { v = Number(next.toFixed(4)); paint(); onChange(v); }
+    };
     return row;
   },
   action(label, activate, opts = {}) {

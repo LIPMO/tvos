@@ -9,6 +9,7 @@ polkit.addRule(function (action, subject) {
         id.indexOf("org.bluez.") === 0 ||
         id.indexOf("org.freedesktop.Flatpak.") === 0 ||
         id.indexOf("org.freedesktop.UPower.") === 0 ||
+        id.indexOf("net.hadess.PowerProfiles.") === 0 ||
         id === "org.freedesktop.login1.power-off" ||
         id === "org.freedesktop.login1.power-off-multiple-sessions" ||
         id === "org.freedesktop.login1.reboot" ||

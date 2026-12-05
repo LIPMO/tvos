@@ -72,7 +72,7 @@
 .cc-section { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); margin: 0.4rem 0.4rem -0.3rem; }
 .cc-apps { display: flex; flex-direction: column; gap: 0.6rem; }
 .cc-apps .row { min-height: 3.4rem; font-size: 1.05rem; }
-.cc-foot { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.cc-foot { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
 
 /* -------------------------------------------------------- app switcher */
 
