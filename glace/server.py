@@ -19,6 +19,7 @@ from .config import Paths, Settings, SettingsError
 from .events import EventBus
 from .idle import IdleManager
 from .input import InputManager, batteries
+from .remote import RemoteService
 from .system import timezones
 from .system.bluetooth import BluetoothError
 from .system.display import Display
@@ -50,7 +51,8 @@ async def body(request: web.Request) -> dict:
 
 
 class Glace:
-    def __init__(self, dev: bool = False, host: str = "127.0.0.1", port: int = 8787) -> None:
+    def __init__(self, dev: bool = False, host: str = "127.0.0.1", port: int = 8787,
+                 remote_host: str = "0.0.0.0", remote_port: int = 8788) -> None:
         self.dev = dev
         self.host = host
         self.port = port
@@ -95,6 +97,7 @@ class Glace:
                                   self.paths.screenshots, self.idle.touch)
         self.display = Display(self.compositor, self.paths.sway_dir, self.bus)
         self.shell = ShellManager(self.apps, self.compositor, self.paths, f"http://127.0.0.1:{port}/")
+        self.remote = RemoteService(self, host=remote_host, port=remote_port)
         self._background: list[asyncio.Task] = []
         self._last: dict[str, Any] = {}
 
@@ -107,6 +110,7 @@ class Glace:
             await self.input.start()
         self.idle.start()
         self.shell.start()
+        await self.remote.apply_settings()
         for coro in (self._watch("network", self.network.status, 12),
                      self._watch("audio", self.audio.status, 6),
                      self._watch("batteries", self._batteries, 45),
@@ -118,6 +122,7 @@ class Glace:
     async def cleanup(self, app: web.Application) -> None:
         for task in self._background:
             task.cancel()
+        await self.remote.stop()
         await self.input.stop()
         await self.compositor.stop()
 
@@ -231,6 +236,11 @@ class Glace:
             r.post("/api/display/revert", self.h_display_revert),
             r.get("/api/controllers", self.h_controllers),
             r.post("/api/input/mouse", self.h_mouse_mode),
+            r.post("/api/input/osk", self.h_osk),
+            r.get("/api/remote", self.h_remote),
+            r.post("/api/remote/pairing", self.h_remote_pair_start),
+            r.delete("/api/remote/pairing", self.h_remote_pair_stop),
+            r.delete("/api/remote/devices/{id}", self.h_remote_revoke),
             r.get("/api/updates", self.h_updates),
             r.post("/api/updates/check", self.h_updates_check),
             r.post("/api/updates/install", self.h_updates_install),
@@ -303,6 +313,8 @@ class Glace:
     async def h_settings_patch(self, request):
         changed = self.settings.update(await body(request))
         self.bus.publish("settings", self.settings.as_dict())
+        if "remote_enabled" in changed:
+            await self.remote.apply_settings()
         return ok(changed)
 
     async def h_settings_reset(self, request):
@@ -439,6 +451,25 @@ class Glace:
             raise ValueError("invalid hostname")
         return ok({"ok": await self.updates.set_hostname(name)})
 
+    async def h_osk(self, request):
+        self.bus.publish("osk", {"action": "toggle", "app": self.apps.current})
+        return ok()
+
+    async def h_remote(self, request):
+        return ok(self.remote.status())
+
+    async def h_remote_pair_start(self, request):
+        if not self.remote.running:
+            await self.remote.start()
+        return ok(self.remote.start_pairing())
+
+    async def h_remote_pair_stop(self, request):
+        self.remote.stop_pairing()
+        return ok()
+
+    async def h_remote_revoke(self, request):
+        return ok({"ok": self.remote.revoke(request.match_info["id"])})
+
     async def h_power(self, request):
         action = request.match_info["action"]
         if action == "restart-shell":
@@ -503,6 +534,7 @@ class Glace:
         return app
 
 
-def serve(dev: bool = False, host: str = "127.0.0.1", port: int = 8787) -> None:
-    glace = Glace(dev=dev, host=host, port=port)
+def serve(dev: bool = False, host: str = "127.0.0.1", port: int = 8787,
+          remote_host: str = "0.0.0.0", remote_port: int = 8788) -> None:
+    glace = Glace(dev=dev, host=host, port=port, remote_host=remote_host, remote_port=remote_port)
     web.run_app(glace.make_app(), host=host, port=port, print=None, access_log=None)

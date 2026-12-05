@@ -8,6 +8,7 @@ import { liquid } from "../liquid.js";
 import { play } from "../sound.js";
 import { appName, app as findApp, state } from "../state.js";
 import { confirm, openLayer, showView } from "../ui.js";
+import { openRemoteDialog } from "./remote.js";
 import { startSaver } from "./screensaver.js";
 
 let layer = null;
@@ -78,7 +79,9 @@ function render(box) {
       h("div.row.focusable", { data: { key: `run:${a.id}` }, activate: () => { close(); api.post(`apps/${a.id}/launch`); play("select"); } },
         h("span.row-icon", { vars: { "--c1": a.colors[0], "--c2": a.colors[1] } }, svg(a.icon)),
         h("span.row-label", appName(a)), svg("chevron", "chevron")))) : null,
-    h("div.cc-foot", ccTile("gear", t("cc.settings"), null, () => { close(); showView("settings"); }, { wide: true, key: "settings" })),
+    h("div.cc-foot",
+      ccTile("phone", t("cc.remote"), t("cc.remoteSub"), () => { close(); setTimeout(openRemoteDialog, 200); }, { key: "remote" }),
+      ccTile("gear", t("cc.settings"), null, () => { close(); showView("settings"); }, { key: "settings" })),
   );
 }
 

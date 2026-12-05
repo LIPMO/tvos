@@ -171,6 +171,41 @@ function onKeyUp(e) {
   if (action === "guide") release(action, performance.now());
 }
 
+// ----------------------------------------------------------- phone remote
+// Used when the server cannot create a virtual controller (development).
+
+const REMOTE = {
+  A: "accept", B: "back", X: "x", Y: "y", LB: "lb", RB: "rb", LT: "lt", RT: "rt", VIEW: "view",
+  MENU: "menu", GUIDE: "guide", UP: "up", DOWN: "down", LEFT: "left", RIGHT: "right", LS: "ls", RS: "rs",
+};
+
+export function remoteButton(button, down) {
+  const action = REMOTE[button];
+  if (!action) return;
+  const now = performance.now();
+  if (!down) {
+    keyHeld.delete(action);
+    release(action, now);
+    return;
+  }
+  keyHeld.add(action);
+  if (action === "guide") {
+    held.set(action, { since: now, next: Infinity, interval: 0 });
+    fire(action);
+  } else {
+    press(action, now);
+  }
+}
+
+let textTarget = null;
+/** The open on-screen keyboard receives text typed on the phone. */
+export function setTextTarget(fn) { textTarget = fn; }
+export function remoteText(text, submit) {
+  if (!textTarget) return false;
+  textTarget(text, submit);
+  return true;
+}
+
 export function start() {
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);

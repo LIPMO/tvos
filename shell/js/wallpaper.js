@@ -45,7 +45,7 @@ void main() {
   col = mix(col, c3, smoothstep(0.62, 0.98, r.y) * 0.55);
   // liquid caustics: thin bright ridges where the warp folds
   float ridge = 1.0 - abs(sin((f + r.x) * 9.0 + tt * 6.0));
-  col += c3 * pow(ridge, 10.0) * 0.045;
+  col += c3 * pow(ridge, 14.0) * 0.022;
   // keep the bottom (where the shelves are) calmer and darker
   col *= mix(0.62, 1.0, smoothstep(0.0, 0.75, uv.y));
   col *= 0.82 + 0.3 * smoothstep(1.25, 0.15, length(uv - vec2(0.62, 0.7)));

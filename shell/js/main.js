@@ -212,6 +212,16 @@ on("mouse-mode", (m) => {
   toast(m.enabled ? t("toast.mouseOn") : t("toast.mouseOff"), "mouse");
 });
 on("toast", (d) => toast(t(d.key, d.vars), d.icon || "info"));
+on("remote", (r) => {
+  if (r.event === "paired") toast(t("toast.phonePaired", { name: r.name }), "phone");
+  else if (r.event === "connected" && r.name) toast(t("toast.phoneConnected", { name: r.name }), "phone");
+});
+on("remote-button", (b) => input.remoteButton(b.button, b.down));
+on("remote-text", (d) => input.remoteText(d.text, d.submit));
+on("open-view", (d) => {
+  closeAllLayers();
+  showView(d.id === "store" ? "store" : "settings");
+});
 on("volume", (a) => showVolume(a.volume, a.muted));
 on("display", (d) => { if (d.reverted) toast(t("toast.displayReverted"), "display"); });
 on("network", renderStatus);

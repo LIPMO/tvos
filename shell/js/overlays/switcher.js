@@ -1,7 +1,7 @@
 // App switcher: big cards for each open app. A resumes, Y closes.
 
 import { api, on } from "../api.js";
-import { h, hints } from "../dom.js";
+import { h, hints, svg } from "../dom.js";
 import * as focus from "../focus.js";
 import { t } from "../i18n.js";
 import { play } from "../sound.js";
@@ -26,7 +26,7 @@ function render(box) {
   const apps = state.running.map((r) => findApp(r.id)).filter(Boolean);
   const track = h("div.switcher-track", { data: { scroll: "x" } });
   if (!apps.length) {
-    track.append(h("div.empty", { style: { width: "100%" } }, t("switcher.empty")));
+    track.append(h("div.sw-empty", h("div", svg("grid"), h("p", t("switcher.empty")))));
   }
   for (const a of apps) track.append(card(a));
   box.replaceChildren(

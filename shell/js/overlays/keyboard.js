@@ -4,7 +4,7 @@
 import { h, hints, svg } from "../dom.js";
 import * as focus from "../focus.js";
 import { language, t } from "../i18n.js";
-import { setKeyboardTarget } from "../input.js";
+import { setKeyboardTarget, setTextTarget } from "../input.js";
 import { liquid } from "../liquid.js";
 import { play } from "../sound.js";
 import { openLayer } from "../ui.js";
@@ -63,6 +63,7 @@ export function keyboard({ title, value = "", placeholder = "", password = false
       if (done) return;
       done = true;
       setKeyboardTarget(null);
+      setTextTarget(null);
       layer.close(result === null);
       resolve(result);
     };
@@ -111,6 +112,12 @@ export function keyboard({ title, value = "", placeholder = "", password = false
     paintField();
     liquid(box);
     play("open");
+
+    // text typed on the phone remote
+    setTextTarget((s, submit) => {
+      if (s) insert(s);
+      if (submit) finish(text);
+    });
 
     // a physical keyboard types directly
     setKeyboardTarget((e) => {

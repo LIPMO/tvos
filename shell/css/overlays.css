@@ -72,7 +72,7 @@
 .cc-section { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); margin: 0.4rem 0.4rem -0.3rem; }
 .cc-apps { display: flex; flex-direction: column; gap: 0.6rem; }
 .cc-apps .row { min-height: 3.4rem; font-size: 1.05rem; }
-.cc-foot { margin-top: auto; }
+.cc-foot { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 
 /* -------------------------------------------------------- app switcher */
 
@@ -100,6 +100,18 @@
 .sw-card.leaving { animation: leave 420ms var(--ease) forwards; }
 @keyframes leave { to { opacity: 0; transform: translateY(-14rem) scale(0.9); } }
 .switcher .hints { margin: 0 var(--safe-x); }
+.switcher .sw-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  gap: 1.2rem;
+  min-height: 18rem;
+  color: var(--text-2);
+  font-size: 1.3rem;
+  font-weight: 550;
+  text-align: center;
+}
+.switcher .sw-empty svg { width: 4.2rem; height: 4.2rem; margin: 0 auto; opacity: 0.55; }
 
 /* -------------------------------------------------------------- dialog */
 
@@ -139,7 +151,8 @@
   transform-origin: top left;
 }
 .ctx-menu .menu-title { padding: 0.6rem 1rem 0.8rem; font-size: 1rem; font-weight: 650; color: var(--text-2); }
-.ctx-menu .row { min-height: 3.3rem; font-size: 1.1rem; background: transparent; box-shadow: none; }
+.ctx-menu .row { min-height: 3.3rem; font-size: 1.1rem; }
+.ctx-menu .row:not(.focused) { background: transparent; box-shadow: none; }
 .ctx-menu .row svg { width: 1.3rem; height: 1.3rem; }
 
 /* -------------------------------------------------------------- toasts */

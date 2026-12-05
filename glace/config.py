@@ -35,6 +35,7 @@ class Paths:
         self.shell = self.share / "shell"
         self.data = self.share / "data"
         self.extension = self.share / "extension"
+        self.remote = self.share / "remote"
 
         config_home = _env_path("XDG_CONFIG_HOME", home / ".config")
         data_home = _env_path("XDG_DATA_HOME", home / ".local" / "share")
@@ -104,6 +105,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "mouse_speed": 1.0,
     "pinned": ["youtube", "xcloud", "moonlight", "netflix", "geforcenow", "steam", "kodi", "spotify"],
     "hidden": [],
+    "remote_enabled": True,
     "first_run": True,
 }
 

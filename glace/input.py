@@ -30,6 +30,7 @@ except ImportError:  # pragma: no cover - evdev is a hard dependency on the devi
 log = logging.getLogger("glace.input")
 
 VIRTUAL_NAME = "Glace Virtual Input"
+REMOTE_PAD_NAME = "GlaceOS Remote"  # the phone remote's virtual controller (remote.py)
 LONG_PRESS = 0.7
 STICK_PRESS, STICK_RELEASE = 0.62, 0.38
 
@@ -203,7 +204,7 @@ class InputManager:
                 pad = Pad(dev, self._names, guide_only=not is_gamepad(caps))
                 self.pads[path] = pad
                 log.info("controller connected: %s (%s)", dev.name, path)
-                if not pad.guide_only:
+                if not pad.guide_only and dev.name != REMOTE_PAD_NAME:
                     self.bus.publish("controller", {"event": "connected", "name": dev.name})
                 self._grab(pad, self.mode != "none")
                 self._tasks.append(asyncio.create_task(self._read(path, pad)))
@@ -242,7 +243,8 @@ class InputManager:
                 self._button(pad, name, False)
             if not pad.guide_only:
                 log.info("controller disconnected: %s", pad.name)
-                self.bus.publish("controller", {"event": "disconnected", "name": pad.name})
+                if pad.name != REMOTE_PAD_NAME:
+                    self.bus.publish("controller", {"event": "disconnected", "name": pad.name})
 
     # ---------------------------------------------------------- raw -> logic
 
@@ -494,6 +496,45 @@ class InputManager:
                     moved = True
             if moved:
                 self.ui.syn()
+
+    # ------------------------------------------------- phone remote output
+
+    def pointer_move(self, dx: float, dy: float) -> None:
+        if not self.ui:
+            return
+        speed = float(self.settings.get("mouse_speed", 1.0))
+        self._mouse_frac[0] += max(-400.0, min(400.0, dx)) * speed
+        self._mouse_frac[1] += max(-400.0, min(400.0, dy)) * speed
+        wrote = False
+        for idx, code in ((0, E.REL_X), (1, E.REL_Y)):
+            whole = int(self._mouse_frac[idx])
+            if whole:
+                self._mouse_frac[idx] -= whole
+                self.ui.write(E.EV_REL, code, whole)
+                wrote = True
+        if wrote:
+            self.ui.syn()
+
+    def pointer_button(self, name: str, down: bool) -> None:
+        code = {"left": "BTN_LEFT", "right": "BTN_RIGHT", "middle": "BTN_MIDDLE"}.get(name)
+        if not self.ui or not code:
+            return
+        self.ui.write(E.EV_KEY, getattr(E, code), 1 if down else 0)
+        self.ui.syn()
+
+    def pointer_scroll(self, dy: float, dx: float = 0.0) -> None:
+        if not self.ui:
+            return
+        for value, code in ((dy, E.REL_WHEEL), (dx, E.REL_HWHEEL)):
+            steps = int(max(-10, min(10, round(value))))
+            if steps:
+                self.ui.write(E.EV_REL, code, steps)
+        self.ui.syn()
+
+    def tap_key(self, spec: str) -> None:
+        codes = key_codes(spec)
+        self._emit_keys(codes, True)
+        self._emit_keys(codes, False)
 
     # ---------------------------------------------------------------- misc
 

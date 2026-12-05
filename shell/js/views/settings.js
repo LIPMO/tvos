@@ -11,6 +11,7 @@ import { appName, refresh, saveSettings, state } from "../state.js";
 import { confirm, dialog, picker, rows, showView, toast } from "../ui.js";
 import { THEMES, themePreview } from "../wallpaper.js";
 import { keyboard } from "../overlays/keyboard.js";
+import { remoteCard } from "../overlays/remote.js";
 
 const SECTIONS = [
   { id: "general", icon: "gear", colors: ["#8e8e93", "#3a3a3c"] },
@@ -18,6 +19,7 @@ const SECTIONS = [
   { id: "network", icon: "wifi", colors: ["#0a84ff", "#0040a8"] },
   { id: "bluetooth", icon: "bluetooth", colors: ["#3b82f6", "#1e3a8a"] },
   { id: "controllers", icon: "pad", colors: ["#30d158", "#0b6b2c"] },
+  { id: "remote", icon: "phone", colors: ["#40c8e0", "#0a4f6e"] },
   { id: "display", icon: "display", colors: ["#5e5ce6", "#2a1f7a"] },
   { id: "sound", icon: "speaker", colors: ["#ff375f", "#8a0f2e"] },
   { id: "apps", icon: "grid", colors: ["#64d2ff", "#0a5a9c"] },
@@ -354,6 +356,42 @@ const PAGES = {
       }) : [rows.note(t("ctl.none"))]));
     };
     paint();
+  },
+
+  remote(el) {
+    header(el, sectionMeta("remote"), t("remote.desc"));
+    const enabled = state.settings.remote_enabled !== false;
+    const devices = h("div.list");
+    let card = null;
+    if (enabled) {
+      card = remoteCard();
+      el.append(card.el);
+      card.start();
+      cleanup.push(() => card.stop());
+    }
+    el.append(h("div.list",
+      rows.toggle(t("remote.enabled"), enabled, async (v) => {
+        await saveSettings({ remote_enabled: v });
+        renderContent(true);
+      }, { icon: "phone", colors: ["#40c8e0", "#0a4f6e"], key: "remote-on" })),
+    rows.note(t("remote.appNote")),
+    rows.section(t("remote.devices")), devices);
+
+    const paintDevices = (list) => {
+      const key = focus.focused() && content.contains(focus.focused()) ? focus.focused().dataset.key : null;
+      devices.replaceChildren(...(list.length ? list.map((d) =>
+        rows.action(d.name, async () => {
+          if (await confirm(t("remote.revokeTitle", { name: d.name }), t("remote.revokeBody"), t("remote.revoke"), { danger: true, icon: "trash" })) {
+            await api.del(`remote/devices/${d.id}`);
+            paintDevices((await api.get("remote")).devices);
+          }
+        }, { icon: "phone", colors: ["#636366", "#2c2c2e"], key: `dev:${d.id}`,
+          sub: t("remote.added", { date: new Date(d.created * 1000).toLocaleDateString(language() === "fr" ? "fr-FR" : "en-US") }) }))
+        : [rows.info(t("remote.none"), "")]));
+      if (key) focus.refocus(key, root);
+    };
+    api.get("remote").then((r) => paintDevices(r.devices)).catch(() => {});
+    cleanup.push(on("remote", (ev) => { if (ev.devices) paintDevices(ev.devices); }));
   },
 
   display(el) {

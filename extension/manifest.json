@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "GlaceOS Companion",
+  "short_name": "GlaceOS",
+  "version": "1.0.0",
+  "description": "Clavier virtuel à la manette, volume et notifications GlaceOS dans les applications web.",
+  "minimum_chrome_version": "116",
+  "background": { "service_worker": "background.js" },
+  "host_permissions": ["http://127.0.0.1:8787/*"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}
